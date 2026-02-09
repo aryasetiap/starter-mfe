@@ -1,0 +1,226 @@
+<div class="app-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <span class="page-icon">
+          <span nz-icon nzType="appstore" nzTheme="outline"></span>
+        </span>
+        <div class="title-group">
+          <h1 class="page-title">Application Management</h1>
+          <p class="page-subtitle">Manage system applications and their configurations</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card stat-card-total" (click)="onTotalCardClick()" [class.active]="!statusFilter && !typeFilter">
+      <div class="stat-icon">
+        <span nz-icon nzType="appstore" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ statsTotal() }}</div>
+        <div class="stat-label">Total Applications</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-active" (click)="onActiveCardClick()" [class.active]="statusFilter === 'Active' && !typeFilter">
+      <div class="stat-icon">
+        <span nz-icon nzType="check-circle" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getActiveCount() }}</div>
+        <div class="stat-label">Active</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-inactive" (click)="onInactiveCardClick()" [class.active]="statusFilter === 'Inactive' && !typeFilter">
+      <div class="stat-icon">
+        <span nz-icon nzType="close-circle" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getInactiveCount() }}</div>
+        <div class="stat-label">Inactive</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-frontend" (click)="onFrontendCardClick()" [class.active]="typeFilter === 'Frontend' && !statusFilter">
+      <div class="stat-icon">
+        <span nz-icon nzType="code" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getFrontendCount() }}</div>
+        <div class="stat-label">Frontend Apps</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-backend" (click)="onBackendCardClick()" [class.active]="typeFilter === 'Backend' && !statusFilter">
+      <div class="stat-icon">
+        <span nz-icon nzType="api" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getBackendCount() }}</div>
+        <div class="stat-label">Backend Apps</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Card -->
+  <div class="filters-card">
+    <div class="filters-row">
+      <div class="filters-left">
+        <div class="filter-group">
+          <span nz-icon nzType="filter" nzTheme="outline" class="filter-icon"></span>
+          <select
+            class="filter-select"
+            [value]="statusFilter || ''"
+            (change)="onStatusFilterChange($any($event.target).value || null)">
+            <option value="">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-group">
+          <span nz-icon nzType="appstore" nzTheme="outline" class="filter-icon"></span>
+          <select
+            class="filter-select"
+            [value]="typeFilter || ''"
+            (change)="onTypeFilterChange($any($event.target).value || null)">
+            <option value="">All Types</option>
+            <option value="Frontend">Frontend</option>
+            <option value="Backend">Backend</option>
+          </select>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-group search-group">
+          <span nz-icon nzType="search" nzTheme="outline" class="search-icon"></span>
+          <input
+            type="text"
+            placeholder="Search by name or key..."
+            [(ngModel)]="searchValue"
+            (ngModelChange)="onSearch($event)"
+            class="search-input"
+          />
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button nz-button nzType="primary" class="create-btn" routerLink="/iam/apps/create">
+          <span nz-icon nzType="plus"></span>
+          Create Application
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title-group">
+        <div class="title-row">
+          <span class="live-dot"></span>
+          <h2 class="table-title">Application Data</h2>
+          <span class="table-count">{{ total() }} items</span>
+        </div>
+        <p class="table-subtitle">Manage system applications and configurations</p>
+      </div>
+      <div class="table-actions-hint">
+        <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+        Showing {{ apps().length }} of {{ total() }}
+      </div>
+    </div>
+
+    <nz-table
+      #appTable
+      [nzData]="apps()"
+      [nzLoading]="loading()"
+      [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      [nzFrontPagination]="false"
+      (nzPageIndexChange)="onPageIndexChange($event)"
+      (nzPageSizeChange)="onPageSizeChange($event)"
+      [nzShowSizeChanger]="true"
+      [nzPageSizeOptions]="[10, 20, 50]"
+      class="data-table">
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th nzAlign="center" nzWidth="100px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let app of apps(); trackBy: trackByAppId">
+          <td>
+            <div class="app-info">
+              <div class="app-icon-cell">
+                <span nz-icon [nzType]="app.type === 'Frontend' ? 'code' : 'api'" nzTheme="outline"></span>
+              </div>
+              <div>
+                <div class="app-name">{{ app.name }}</div>
+                <div class="app-key">
+                  <span nz-icon nzType="key" nzTheme="outline"></span>
+                  {{ app.key }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <nz-tag [class]="app.type === 'Frontend' ? 'type-tag type-tag--frontend' : 'type-tag type-tag--backend'">
+              <span nz-icon [nzType]="app.type === 'Frontend' ? 'code' : 'api'"></span>
+              {{ app.type }}
+            </nz-tag>
+          </td>
+          <td>
+            <nz-badge
+              [nzStatus]="app.status === 'Active' ? 'success' : 'default'"
+              [nzText]="app.status">
+            </nz-badge>
+          </td>
+          <td nzAlign="center">
+            <div class="action-group">
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                nz-tooltip
+                nzTooltipTitle="Edit"
+                nzTooltipPlacement="top"
+                nzTooltipTrigger="hover"
+                [nzTooltipMouseEnterDelay]="0.1"
+                [nzTooltipMouseLeaveDelay]="0"
+                [routerLink]="['/iam/apps', app.appId, 'edit']"
+                class="action-btn action-btn--edit"
+                (mouseleave)="forceHideTooltips()">
+                <span nz-icon nzType="edit" nzTheme="outline"></span>
+              </button>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                nz-tooltip
+                nzTooltipTitle="Delete"
+                nzTooltipPlacement="top"
+                nzTooltipTrigger="hover"
+                [nzTooltipMouseEnterDelay]="0.1"
+                [nzTooltipMouseLeaveDelay]="0"
+                nz-popconfirm
+                nzPopconfirmTitle="Are you sure you want to delete this application?"
+                nzPopconfirmPlacement="topRight"
+                (nzOnConfirm)="deleteApp(app.appId, app.name)"
+                class="action-btn action-btn--delete"
+                (mouseleave)="forceHideTooltips()">
+                <span nz-icon nzType="delete" nzTheme="outline"></span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </div>
+</div>

@@ -1,0 +1,77 @@
+<nz-layout class="iam-layout">
+  <!-- Header -->
+  <nz-header class="iam-header">
+    <div class="header-content">
+      <!-- Logo & Title -->
+      <div class="header-left">
+        <div class="logo-section">
+          <nz-icon nzType="shield" nzTheme="twotone" [nzTwotoneColor]="'#0c63ad'" class="logo-icon" />
+          <div class="logo-text">
+            <span class="app-name">IAM System</span>
+            <span class="app-subtitle">Identity & Access Management</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tenant Switcher (Center) -->
+      <div class="header-center">
+        <app-tenant-switcher />
+      </div>
+
+      <!-- User Info & Actions -->
+      <div class="header-right">
+        <!-- Context Badge -->
+        @if (portfolioContext.hasActiveFilter()) {
+          <div class="context-badge">
+            <nz-icon nzType="filter" nzTheme="outline" />
+            <span>{{ portfolioContext.contextDisplayName() }}</span>
+          </div>
+        }
+
+        <!-- Quick Actions -->
+        <button class="icon-button" title="Notifications">
+          <nz-icon nzType="bell" nzTheme="outline" />
+        </button>
+        
+        <button class="icon-button" title="Settings">
+          <nz-icon nzType="setting" nzTheme="outline" />
+        </button>
+      </div>
+    </div>
+  </nz-header>
+
+  <nz-layout class="content-layout">
+    <!-- Sidebar -->
+    <nz-sider
+      class="iam-sidebar"
+      [nzWidth]="260"
+      [nzCollapsible]="true"
+      [nzCollapsed]="false"
+      [nzBreakpoint]="'lg'">
+      <app-mfe-sidebar />
+    </nz-sider>
+
+    <!-- Main Content -->
+    <nz-layout class="inner-layout">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb-container">
+        <nz-breadcrumb>
+          <nz-breadcrumb-item>
+            <nz-icon nzType="home" nzTheme="outline" />
+          </nz-breadcrumb-item>
+          <nz-breadcrumb-item>
+            <span>IAM</span>
+          </nz-breadcrumb-item>
+          <!-- Dynamic breadcrumb will be added by child components -->
+        </nz-breadcrumb>
+      </div>
+
+      <!-- Page Content -->
+      <nz-content class="iam-content">
+        <div class="content-wrapper">
+          <router-outlet />
+        </div>
+      </nz-content>
+    </nz-layout>
+  </nz-layout>
+</nz-layout>

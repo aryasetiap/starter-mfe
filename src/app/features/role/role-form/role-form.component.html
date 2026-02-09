@@ -1,0 +1,371 @@
+<div class="role-form">
+  <!-- Modern Header with Gradient -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <button nz-button nzType="text" class="back-btn" [routerLink]="['/iam/roles']">
+        <span nz-icon nzType="arrow-left" nzTheme="outline"></span>
+        <span class="back-text">Back to Roles</span>
+      </button>
+      <div class="header-title-section">
+        <div class="icon-wrapper">
+          <span nz-icon [nzType]="isEditMode() ? 'edit' : 'plus-circle'" nzTheme="outline"></span>
+        </div>
+        <div class="title-content">
+          <h1 class="page-title">{{ isEditMode() ? 'Edit Role' : 'Create New Role' }}</h1>
+          <p class="page-subtitle">{{ isEditMode() ? 'Update role information and permissions' : 'Add a new role to the system' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card">
+    <nz-spin [nzSpinning]="loading()">
+      <form nz-form [formGroup]="roleForm" (ngSubmit)="onSubmit()" nzLayout="vertical">
+        <!-- Basic Information Card -->
+        <div class="form-section-card">
+          <div class="card-header">
+            <span nz-icon nzType="idcard" nzTheme="outline" class="card-icon"></span>
+            <span class="card-title">Basic Information</span>
+          </div>
+          
+          <!-- Two-column grid for Role Key and Role Name -->
+          <div class="form-grid">
+            <!-- Role Key -->
+            <nz-form-item>
+              <nz-form-label [nzRequired]="true">
+                <span class="label-with-icon">
+                  <span nz-icon nzType="key" nzTheme="outline"></span>
+                  Role Key
+                </span>
+              </nz-form-label>
+              <nz-form-control 
+                [nzErrorTip]="getErrorMessage('key')"
+                [nzValidatingTip]="'Checking key availability...'">
+                <div class="input-wrapper">
+                  <input
+                    nz-input
+                    formControlName="key"
+                    placeholder="e.g., admin, finance-manager"
+                    class="enhanced-input"
+                  />
+                </div>
+              </nz-form-control>
+            </nz-form-item>
+
+            <!-- Role Name -->
+            <nz-form-item>
+              <nz-form-label [nzRequired]="true">
+                <span class="label-with-icon">
+                  <span nz-icon nzType="safety" nzTheme="outline"></span>
+                  Role Name
+                </span>
+              </nz-form-label>
+              <nz-form-control [nzErrorTip]="getErrorMessage('name')">
+                <div class="input-wrapper">
+                  <input
+                    nz-input
+                    formControlName="name"
+                    placeholder="e.g., Administrator"
+                    class="enhanced-input"
+                  />
+                </div>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+
+          <!-- Description -->
+          <nz-form-item>
+            <nz-form-label>
+              <span class="label-with-icon">
+                <span nz-icon nzType="file-text" nzTheme="outline"></span>
+                Description
+              </span>
+            </nz-form-label>
+            <nz-form-control [nzErrorTip]="getErrorMessage('description')">
+              <div class="input-wrapper">
+                <textarea
+                  nz-input
+                  formControlName="description"
+                  placeholder="Describe the purpose and responsibilities of this role..."
+                  [nzAutosize]="{ minRows: 4, maxRows: 8 }"
+                  class="enhanced-textarea">
+                </textarea>
+              </div>
+            </nz-form-control>
+          </nz-form-item>
+
+          <!-- Status -->
+          <nz-form-item>
+            <nz-form-label [nzRequired]="true">
+              <span class="label-with-icon">
+                <span nz-icon nzType="check-circle" nzTheme="outline"></span>
+                Status
+              </span>
+            </nz-form-label>
+            <nz-form-control [nzErrorTip]="getErrorMessage('status')">
+              <div class="status-toggle-wrapper">
+                <div class="status-info">
+                  <div class="status-label">
+                    <span nz-icon [nzType]="roleForm.get('status')?.value === 0 ? 'check-circle' : 'stop'" 
+                          nzTheme="fill" 
+                          [style.color]="roleForm.get('status')?.value === 0 ? '#52c41a' : '#d9d9d9'"
+                          class="status-icon"></span>
+                    <span class="status-text" [class.active]="roleForm.get('status')?.value === 0">
+                      {{ roleForm.get('status')?.value === 0 ? 'Active' : 'Inactive' }}
+                    </span>
+                  </div>
+                  <div class="status-description">
+                    {{ roleForm.get('status')?.value === 0 
+                      ? 'Role is active and can be assigned to users' 
+                      : 'Role is inactive and cannot be assigned to users' }}
+                  </div>
+                </div>
+                <nz-switch 
+                  [ngModel]="roleForm.get('status')?.value === 0"
+                  (ngModelChange)="onStatusToggle($event)"
+                  [ngModelOptions]="{standalone: true}"
+                  [nzCheckedChildren]="checkedTemplate"
+                  [nzUnCheckedChildren]="uncheckedTemplate"
+                  class="status-switch">
+                </nz-switch>
+                <ng-template #checkedTemplate>
+                  <span nz-icon nzType="check" nzTheme="outline"></span>
+                </ng-template>
+                <ng-template #uncheckedTemplate>
+                  <span nz-icon nzType="close" nzTheme="outline"></span>
+                </ng-template>
+              </div>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+      </form>
+
+      <!-- Policy/Permission Assignment Section (Only in Edit Mode) -->
+      <div class="form-section" *ngIf="isEditMode() && roleId">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <span nz-icon nzType="safety-certificate" nzTheme="outline" class="section-icon"></span>
+          </div>
+          <div class="section-header-content">
+            <h3 class="section-title">Policy & Permissions</h3>
+            <p class="section-description">Manage policies attached to this role</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+          <button 
+            nz-button 
+            nzType="dashed" 
+            class="add-item-btn"
+            (click)="openAddPoliciesModal()"
+            style="margin-bottom: 16px;">
+            <span nz-icon nzType="plus" nzTheme="outline"></span>
+            <span>Add Policies</span>
+          </button>
+
+          <!-- Empty state -->
+          <div class="empty-app-access-hint" *ngIf="assignedPolicies().length === 0 && !loadingPolicies()" style="margin-bottom: 16px;">
+            <span nz-icon nzType="inbox" nzTheme="outline" class="empty-icon"></span>
+            <h4>No Policies Assigned</h4>
+            <p>Click the button above to add policies for this role</p>
+          </div>
+
+          <nz-table
+            *ngIf="assignedPolicies().length > 0"
+            #policyTable
+            [nzData]="assignedPolicies()"
+            [nzLoading]="loadingPolicies()"
+            [nzShowPagination]="false"
+            [nzSize]="'middle'">
+            <thead>
+              <tr>
+                <th nzWidth="50px"></th>
+                <th>Policy Name</th>
+                <th>Target</th>
+                <th nzWidth="100px" nzAlign="center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-template ngFor let-policy [ngForOf]="policyTable.data">
+                <tr>
+                  <td [nzExpand]="expandedPolicyIds.has(policy.policyId)" (nzExpandChange)="togglePolicyExpand(policy.policyId)"></td>
+                  <td>{{ policy.name }}</td>
+                  <td>
+                    <nz-tag [nzColor]="policy.target === 'Frontend' ? 'blue' : policy.target === 'Backend' ? 'green' : 'orange'">
+                      {{ policy.target }}
+                    </nz-tag>
+                  </td>
+                  <td nzAlign="center">
+                    <button 
+                      nz-button 
+                      nzType="text" 
+                      nzDanger
+                      nz-popconfirm
+                      nzPopconfirmTitle="Remove this policy?"
+                      (nzOnConfirm)="removePolicyFromRole(policy.policyId)">
+                      <span nz-icon nzType="delete" nzTheme="outline"></span>
+                    </button>
+                  </td>
+                </tr>
+                <tr [nzExpand]="expandedPolicyIds.has(policy.policyId)">
+                  <td colspan="4" class="expanded-content">
+                    <div class="expanded-inner">
+                      <div class="policy-details">
+                        <div class="detail-item" *ngIf="policy.matchingExpression">
+                          <strong>Matching Expression:</strong>
+                          <code>{{ policy.matchingExpression }}</code>
+                        </div>
+                        <div class="detail-item" *ngIf="policy.redactedFields && policy.redactedFields.length > 0">
+                          <strong>Redacted Fields:</strong>
+                          <div style="margin-top: 4px;">
+                            <nz-tag *ngFor="let field of policy.redactedFields" nzColor="red">
+                              {{ field }}
+                            </nz-tag>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </nz-table>
+        </div>
+      </div>
+
+      <!-- User Assignment Section (Only in Edit Mode) - App-Specific -->
+      <div class="form-section" *ngIf="isEditMode() && roleId">
+        <div class="section-header">
+          <div class="section-icon-wrapper gradient-purple">
+            <span nz-icon nzType="team" nzTheme="outline" class="section-icon"></span>
+          </div>
+          <div class="section-header-content">
+            <h3 class="section-title">Assigned Users</h3>
+            <p class="section-description">Users who have this role, grouped by application. Manage assignments from the User form.</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+          <nz-spin [nzSpinning]="loadingUsers()">
+            <!-- Empty state -->
+            <div class="empty-app-access-hint" *ngIf="assignedAppUsers().length === 0 && !loadingUsers()" style="margin-bottom: 16px;">
+              <span nz-icon nzType="inbox" nzTheme="outline" class="empty-icon"></span>
+              <h4>No Users Assigned</h4>
+              <p>Users can be assigned to this role from the User management page via Application Access.</p>
+            </div>
+
+            <!-- App-grouped user list -->
+            <div *ngIf="assignedAppUsers().length > 0">
+              <nz-table
+                #appUserTable
+                [nzData]="assignedAppUsers()"
+                [nzShowPagination]="false"
+                [nzSize]="'middle'"
+                nzBordered>
+                <thead>
+                  <tr>
+                    <th nzWidth="50px"></th>
+                    <th>Application</th>
+                    <th nzWidth="100px" nzAlign="center">Users</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-template ngFor let-appGroup [ngForOf]="appUserTable.data">
+                    <tr>
+                      <td [nzExpand]="expandedAppIds.has(appGroup.appId)" (nzExpandChange)="toggleAppExpand(appGroup.appId)"></td>
+                      <td>
+                        <span nz-icon nzType="appstore" nzTheme="outline" style="margin-right: 8px; color: #275EA8;"></span>
+                        <strong>{{ appGroup.appName }}</strong>
+                        <nz-tag nzColor="default" style="margin-left: 8px;">{{ appGroup.appKey }}</nz-tag>
+                      </td>
+                      <td nzAlign="center">
+                        <nz-tag nzColor="blue">{{ appGroup.users.length }}</nz-tag>
+                      </td>
+                    </tr>
+                    <tr [nzExpand]="expandedAppIds.has(appGroup.appId)">
+                      <td colspan="3" class="expanded-content" style="padding: 0;">
+                        <nz-table
+                          #innerUserTable
+                          [nzData]="appGroup.users"
+                          [nzShowPagination]="false"
+                          [nzSize]="'small'"
+                          [nzShowHeader]="true"
+                          class="inner-table">
+                          <thead>
+                            <tr>
+                              <th>Username</th>
+                              <th>Name</th>
+                              <th>Type</th>
+                              <th nzWidth="80px" nzAlign="center">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let user of innerUserTable.data">
+                              <td>{{ user.preferredUsername }}</td>
+                              <td>{{ user.name || '—' }}</td>
+                              <td>
+                                <nz-tag [nzColor]="user.type === 'Internal' ? 'blue' : 'orange'">
+                                  {{ user.type }}
+                                </nz-tag>
+                              </td>
+                              <td nzAlign="center">
+                                <button 
+                                  nz-button 
+                                  nzType="text" 
+                                  nzDanger
+                                  nzSize="small"
+                                  nz-popconfirm
+                                  nzPopconfirmTitle="Remove this user from this application's role assignment?"
+                                  (nzOnConfirm)="removeAppUserRole(user.userId, appGroup.appId)">
+                                  <span nz-icon nzType="user-delete" nzTheme="outline"></span>
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </nz-table>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </tbody>
+              </nz-table>
+
+              <div style="margin-top: 12px; text-align: right;">
+                <span style="color: #8c8c8c; font-size: 12px;">
+                  Total: {{ getTotalAppUserCount() }} user(s) across {{ assignedAppUsers().length }} application(s)
+                </span>
+              </div>
+            </div>
+          </nz-spin>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <div class="left-actions">
+          <button nz-button nzType="default" [routerLink]="['/iam/roles']" type="button" class="cancel-btn">
+            <span nz-icon nzType="close" nzTheme="outline"></span>
+            <span>Cancel</span>
+          </button>
+          <button 
+            *ngIf="isEditMode()"
+            nz-button 
+            nzType="default" 
+            nzDanger 
+            (click)="deleteRole()" 
+            type="button" 
+            class="delete-btn">
+            <span nz-icon nzType="delete" nzTheme="outline"></span>
+            <span>Delete</span>
+          </button>
+        </div>
+        <button nz-button nzType="primary" [nzLoading]="submitting()" (click)="onSubmit()" [disabled]="!roleForm.valid" type="button" class="submit-btn">
+          <span nz-icon [nzType]="isEditMode() ? 'save' : 'plus-circle'" nzTheme="outline"></span>
+          <span>{{ isEditMode() ? 'Update Role' : 'Create Role' }}</span>
+        </button>
+      </div>
+    </nz-spin>
+  </div>
+</div>

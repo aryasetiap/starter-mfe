@@ -1,0 +1,265 @@
+<div class="policy-form">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <button nz-button nzType="text" class="back-btn" [routerLink]="['/iam/policies']">
+        <span nz-icon nzType="arrow-left" nzTheme="outline"></span>
+        <span class="back-text">Back to Policies</span>
+      </button>
+      <div class="header-title-section">
+        <div class="icon-wrapper">
+          <span nz-icon [nzType]="isEditMode() ? 'edit' : 'plus-circle'" nzTheme="outline"></span>
+        </div>
+        <div class="title-content">
+          <h1 class="page-title">
+            {{ isEditMode() ? 'Edit Policy' : 'Create New Policy' }}
+          </h1>
+          <p class="page-subtitle">
+            {{ isEditMode() ? 'Update policy information and permissions' : 'Define a new authorization policy' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card">
+    <nz-spin [nzSpinning]="loading()">
+      <form nz-form [formGroup]="policyForm" (ngSubmit)="onSubmit()" nzLayout="vertical">
+        
+        <!-- Basic Information Card -->
+        <div class="form-section-card">
+          <div class="card-header">
+            <span nz-icon nzType="safety-certificate" nzTheme="outline" class="card-icon"></span>
+            <span class="card-title">Basic Information</span>
+          </div>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>
+              <span class="label-with-icon">
+                <span nz-icon nzType="safety-certificate" nzTheme="outline"></span>
+                Policy Name
+              </span>
+            </nz-form-label>
+            <nz-form-control nzErrorTip="Please enter a valid policy name">
+              <div class="input-wrapper">
+                <input
+                  nz-input
+                  formControlName="name"
+                  placeholder="Enter policy name"
+                  class="enhanced-input"
+                />
+              </div>
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>
+              <span class="label-with-icon">
+                <span nz-icon nzType="aim" nzTheme="outline"></span>
+                Target
+              </span>
+            </nz-form-label>
+            <nz-form-control nzErrorTip="Please select a target">
+              <select 
+                formControlName="target" 
+                class="enhanced-select"
+                (change)="onTargetChange($any($event.target).value)">
+                <option value="" disabled selected>Select target</option>
+                <option value="1">Frontend</option>
+                <option value="0">Backend</option>
+                <option value="2">Sieve</option>
+              </select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <!-- Policy Type Card -->
+        <div class="form-section-card">
+          <div class="card-header">
+            <span nz-icon nzType="appstore" nzTheme="outline" class="card-icon"></span>
+            <span class="card-title">Policy Type</span>
+          </div>
+
+          <nz-form-item>
+            <nz-form-control>
+              <nz-radio-group formControlName="policyType" class="radio-group-vertical">
+                <label nz-radio nzValue="pattern" class="radio-card">
+                  <div class="radio-content">
+                    <div class="radio-header">
+                      <span nz-icon nzType="code" nzTheme="outline" class="radio-icon"></span>
+                      <span class="radio-label">Pattern-Based</span>
+                    </div>
+                    <div class="radio-description">Use regex pattern to match routes/modules dynamically</div>
+                  </div>
+                </label>
+                <label nz-radio nzValue="preset" class="radio-card">
+                  <div class="radio-content">
+                    <div class="radio-header">
+                      <span nz-icon nzType="appstore" nzTheme="outline" class="radio-icon"></span>
+                      <span class="radio-label">Preset-Based</span>
+                    </div>
+                    <div class="radio-description">Select specific frontend modules explicitly</div>
+                  </div>
+                </label>
+              </nz-radio-group>
+            </nz-form-control>
+          </nz-form-item>
+
+          <!-- Pattern Expression (shown when pattern type selected) -->
+          <nz-form-item *ngIf="policyForm.get('policyType')?.value === 'pattern'">
+            <nz-form-label nzRequired>
+              <span class="label-with-icon">
+                <span nz-icon nzType="code" nzTheme="outline"></span>
+                Matching Expression
+              </span>
+            </nz-form-label>
+            <nz-form-control 
+              nzErrorTip="Please enter a valid regex pattern"
+              nzExtra="Enter a regular expression pattern to match routes or modules (e.g., ^dashboard.* or POST:.*\.Create)">
+              <textarea
+                nz-input
+                formControlName="matchingExpression"
+                [nzAutosize]="{ minRows: 3, maxRows: 6 }"
+                placeholder="e.g., ^dashboard.* or POST:.*\.Create"
+                class="enhanced-input"
+              ></textarea>
+            </nz-form-control>
+          </nz-form-item>
+
+          <!-- Application & Resource Selection (shown when preset type selected) -->
+          <nz-form-item *ngIf="policyForm.get('policyType')?.value === 'preset'">
+            <nz-form-label nzRequired>
+              <span class="label-with-icon">
+                <span nz-icon nzType="apartment" nzTheme="outline"></span>
+                Select Application
+              </span>
+            </nz-form-label>
+            <nz-form-control nzErrorTip="Please select an application">
+              <select
+                formControlName="selectedAppId"
+                class="enhanced-select"
+              >
+                <option value="" disabled selected>Select an application</option>
+                <option
+                  *ngFor="let app of filteredApps()"
+                  [value]="app.appId"
+                >
+                  {{ app.name }}
+                </option>
+              </select>
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item *ngIf="policyForm.get('policyType')?.value === 'preset' && policyForm.get('selectedAppId')?.value">
+            <nz-form-label nzRequired>
+              <span class="label-with-icon">
+                <span nz-icon [nzType]="isFrontendTarget() ? 'appstore' : 'api'" nzTheme="outline"></span>
+                {{ isFrontendTarget() ? 'Frontend Modules' : 'Backend Routes' }}
+              </span>
+            </nz-form-label>
+            <nz-form-control [nzErrorTip]="isFrontendTarget() ? 'Please select at least one module' : 'Please select at least one route'">
+              @let isBackend = !isFrontendTarget();
+              <nz-transfer
+                class="full-width-transfer"
+                [nzDataSource]="transferList"
+                [nzTitles]="['Available', 'Selected']"
+                [nzShowSearch]="true"
+                [nzListStyle]="{ 'width.px': 450, 'height.px': 500 }"
+                [nzRender]="isBackend ? routeRenderTpl : null"
+                [nzFilterOption]="isBackend ? filterRouteOption : null"
+                (nzChange)="handleModuleTransferChange($event)">
+              </nz-transfer>
+
+              <ng-template #routeRenderTpl let-item>
+                <div class="route-transfer-item">
+                  <div class="route-info">
+                    <span class="route-name">{{ item.title }}</span>
+                    <span class="route-controller">{{ item.description }}</span>
+                  </div>
+                  <span class="http-method-badge" [ngClass]="'method-' + (item.httpMethod || '').toLowerCase()">
+                    {{ item.httpMethod }}
+                  </span>
+                </div>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <!-- Redacted Fields Card -->
+        <div class="form-section-card">
+          <div class="card-header">
+            <span nz-icon nzType="eye-invisible" nzTheme="outline" class="card-icon"></span>
+            <span class="card-title">Redacted Fields (Optional)</span>
+          </div>
+          <p class="section-description">
+            Specify fields that should be hidden from API responses (data sieving)
+          </p>
+
+          <nz-form-item>
+            <nz-form-control>
+              <nz-input-group [nzSuffix]="addButton">
+                <input
+                  nz-input
+                  [(ngModel)]="redactedFieldInput"
+                  [ngModelOptions]="{standalone: true}"
+                  placeholder="e.g., password, email, phoneNumber"
+                  (keyup.enter)="addRedactedField()"
+                  class="enhanced-input"
+                />
+              </nz-input-group>
+              <ng-template #addButton>
+                <button
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  (click)="addRedactedField()"
+                  [disabled]="!redactedFieldInput"
+                >
+                  <span nz-icon nzType="plus"></span>
+                </button>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+
+          <div class="tags-container" *ngIf="policyForm.get('redactedFields')?.value?.length > 0">
+            <nz-tag
+              *ngFor="let field of policyForm.get('redactedFields')?.value"
+              nzMode="closeable"
+              (nzOnClose)="removeRedactedField(field)"
+              class="field-tag"
+            >
+              <span nz-icon nzType="eye-invisible" nzTheme="outline"></span>
+              {{ field }}
+            </nz-tag>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+          <button
+            nz-button
+            nzType="default"
+            nzSize="large"
+            type="button"
+            (click)="onCancel()"
+            [disabled]="submitting()">
+            <span nz-icon nzType="close"></span>
+            Cancel
+          </button>
+          <button
+            nz-button
+            nzType="primary"
+            nzSize="large"
+            type="submit"
+            [nzLoading]="submitting()"
+            [disabled]="policyForm.invalid">
+            <span nz-icon [nzType]="isEditMode() ? 'save' : 'plus'"></span>
+            {{ isEditMode() ? 'Update Policy' : 'Create Policy' }}
+          </button>
+        </div>
+      </form>
+    </nz-spin>
+  </div>
+</div>

@@ -1,0 +1,74 @@
+
+  private loadAvailableApps(): void {
+    this.appService.listApps({ page: 1, page_size: 100 }).subscribe({
+      next: (response) => {
+        this.availableApps.set(response.items.map(app => ({
+          id: app.id,
+          name: app.name,
+          key: app.key
+        })));
+      },
+      error: (error) => {
+        console.error('Error loading apps:', error);
+        this.message.error('Failed to load applications');
+      }
+    });
+  }
+
+  public onAppSelectionChange(appId: string | null): void {
+    this.selectedAppForRoutes.set(appId);
+    
+    if (!appId) {
+      this.transferData.set([]);
+      return;
+    }
+
+    this.loadingBackendRoutes.set(true);
+    
+    const params = {
+      app_id: appId,
+      page: 1,
+      page_size: 1000
+    };
+
+    this.controllerService.listRoutes(params).subscribe({
+      next: (response) => {
+        const sortedRoutes = [
+  private loadAvailableApps(): void {
+    this.appService.listApps({ page: 1, page_size: 100 }).subscribe({
+      next: (response) => {
+       eys    this.appService.listApps({ page:Id      next: (response) => {
+        this.availableApps.set(response.[]        this.availableApps=>          id: app.id,
+          name: app.name,
+          am          name: app.ti          key: app.key
+ ,
+        })));
+      }(c      },
+   ed      ecl        console.error('E :        this.message.error('Failed to load applicat r      }
+    });
+  }
+
+  public onAppSelectionChange(appId:er    })    }
+
+} a
+ any    this.selectedAppForRoutes.set(appId);
+    
+    if (!ap
+     
+    if (!appId) {
+      this.transfse           this.transor      return;
+    }
+
+    this.ler    }
+
+    toa
+    ro    
+    const params = {
+      app_id:ro   Fa      app_id: appId f      page: 1,
+    ti      page_si t    };
+
+    this.conut
+    t(f      nex    }
+    });
+  }
+}

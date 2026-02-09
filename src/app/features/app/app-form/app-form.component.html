@@ -1,0 +1,844 @@
+<div class="app-form">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <button nz-button nzType="text" class="back-btn" [routerLink]="['/iam/apps']">
+        <span nz-icon nzType="arrow-left" nzTheme="outline"></span>
+        <span class="back-text">Back to Applications</span>
+      </button>
+      <div class="header-title-section">
+        <div class="icon-wrapper">
+          <span nz-icon [nzType]="isEditMode() ? 'edit' : 'plus-circle'" nzTheme="outline"></span>
+        </div>
+        <div class="title-content">
+          <h1 class="page-title">
+            {{ isEditMode() ? 'Edit Application' : 'Create New Application' }}
+          </h1>
+          <p class="page-subtitle">
+            {{ isEditMode() ? 'Update application information' : 'Add a new application to the system' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card">
+    <nz-spin [nzSpinning]="loading()">
+      <form nz-form [formGroup]="appForm" (ngSubmit)="onSubmit()" nzLayout="vertical">
+        
+        <!-- Basic Information Card -->
+        <div class="form-section-card">
+          <div class="card-header">
+            <span nz-icon nzType="idcard" nzTheme="outline" class="card-icon"></span>
+            <span class="card-title">Basic Information</span>
+          </div>
+          
+          <!-- Two-column grid for Application Key and Application Name -->
+          <div class="form-grid">
+            <!-- Application Key -->
+            <nz-form-item>
+              <nz-form-label [nzRequired]="!isFieldValid('key')">
+                <span class="label-with-icon">
+                  <span nz-icon nzType="key" nzTheme="outline"></span>
+                  Application Key
+                </span>
+              </nz-form-label>
+              <nz-form-control [nzErrorTip]="keyErrorTip" [nzValidatingTip]="'Checking key availability...'">
+                <div class="input-wrapper">
+                  <input
+                    nz-input
+                    formControlName="key"
+                    placeholder="e.g., satu-apbn, core-iam"
+                    class="enhanced-input"
+                  />
+                </div>
+                <ng-template #keyErrorTip>
+                  <span *ngIf="appForm.get('key')?.hasError('required')">
+                    Application key is required
+                  </span>
+                  <span *ngIf="appForm.get('key')?.hasError('minlength')">
+                    Key must be at least 3 characters
+                  </span>
+                  <span *ngIf="appForm.get('key')?.hasError('maxlength')">
+                    Key cannot exceed 100 characters
+                  </span>
+                  <span *ngIf="appForm.get('key')?.hasError('pattern')">
+                    Only lowercase letters, numbers, hyphens, and underscores allowed
+                  </span>
+                  <span *ngIf="appForm.get('key')?.hasError('whitespace')">
+                    Key cannot be only whitespace
+                  </span>
+                  <span *ngIf="appForm.get('key')?.hasError('leadingTrailingSpace')">
+                    Key cannot have leading or trailing spaces
+                  </span>
+                  <span *ngIf="appForm.get('key')?.hasError('keyExists')">
+                    This key is already in use. Please choose a different key.
+                  </span>
+                </ng-template>
+              </nz-form-control>
+              <div class="field-hint" *ngIf="!isEditMode()">
+                <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+                Unique identifier (3-100 chars, lowercase, use hyphens for spaces). Cannot be changed after creation.
+              </div>
+              <div class="field-hint disabled-hint" *ngIf="isEditMode()">
+                <span nz-icon nzType="lock" nzTheme="outline"></span>
+                Application key cannot be modified after creation
+              </div>
+            </nz-form-item>
+
+            <!-- Application Name -->
+            <nz-form-item>
+              <nz-form-label [nzRequired]="!isFieldValid('name')">
+                <span class="label-with-icon">
+                  <span nz-icon nzType="appstore" nzTheme="outline"></span>
+                  Application Name
+                </span>
+              </nz-form-label>
+              <nz-form-control [nzErrorTip]="nameErrorTip">
+                <div class="input-wrapper">
+                  <input
+                    nz-input
+                    formControlName="name"
+                    placeholder="e.g., SATU APBN, Core IAM"
+                    class="enhanced-input"
+                  />
+                </div>
+                <ng-template #nameErrorTip>
+                  <span *ngIf="appForm.get('name')?.hasError('required')">
+                    Application name is required
+                  </span>
+                  <span *ngIf="appForm.get('name')?.hasError('minlength')">
+                    Name must be at least 3 characters
+                  </span>
+                  <span *ngIf="appForm.get('name')?.hasError('maxlength')">
+                    Name cannot exceed 255 characters
+                  </span>
+                  <span *ngIf="appForm.get('name')?.hasError('whitespace')">
+                    Name cannot be only whitespace
+                  </span>
+                  <span *ngIf="appForm.get('name')?.hasError('leadingTrailingSpace')">
+                    Name cannot have leading or trailing spaces
+                  </span>
+                </ng-template>
+              </nz-form-control>
+              <div class="field-hint">
+                <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+                Display name for the application (3-255 characters)
+              </div>
+            </nz-form-item>
+
+            <!-- Application Type -->
+            <nz-form-item>
+              @let typeValid = isFieldValid('type');
+              @let editMode = isEditMode();
+              <nz-form-label [nzRequired]="!typeValid">
+                <span class="label-with-icon">
+                  <span nz-icon nzType="code" nzTheme="outline"></span>
+                  Application Type
+                </span>
+              </nz-form-label>
+              <nz-form-control nzErrorTip="Application type is required">
+                <div class="input-wrapper">
+                  <select formControlName="type" class="enhanced-select">
+                    <option value="" disabled>Select application type</option>
+                    <option value="Frontend">Frontend Application</option>
+                    <option value="Backend">Backend API</option>
+                  </select>
+                </div>
+              </nz-form-control>
+              <div class="field-hint" *ngIf="!editMode">
+                <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+                Type determines how the application is used in the system. Cannot be changed after creation.
+              </div>
+              <div class="field-hint disabled-hint" *ngIf="editMode">
+                <span nz-icon nzType="lock" nzTheme="outline"></span>
+                Application type cannot be modified after creation
+              </div>
+            </nz-form-item>
+
+            <!-- Status -->
+            <nz-form-item>
+              <nz-form-label [nzRequired]="!isFieldValid('status')">
+                <span class="label-with-icon">
+                  <span nz-icon nzType="check-circle" nzTheme="outline"></span>
+                  Status
+                </span>
+              </nz-form-label>
+              <nz-form-control>
+                <nz-switch 
+                  formControlName="status" 
+                  nzCheckedChildren="Active" 
+                  nzUnCheckedChildren="Inactive">
+                </nz-switch>
+              </nz-form-control>
+              <div class="field-hint">
+                <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+                Inactive applications cannot be assigned to users
+              </div>
+            </nz-form-item>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button
+            nz-button
+            nzType="default"
+            type="button"
+            class="cancel-btn"
+            (click)="onCancel()"
+            [disabled]="submitting()">
+            <span nz-icon nzType="close"></span>
+            Cancel
+          </button>
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            class="submit-btn"
+            [disabled]="appForm.invalid || submitting()"
+            [nzLoading]="submitting()">
+            <span nz-icon [nzType]="isEditMode() ? 'save' : 'plus'"></span>
+            {{ isEditMode() ? 'Update Application' : 'Create Application' }}
+          </button>
+        </div>
+      </form>
+
+      <!-- Module Management Section (Frontend apps only) -->
+      <div class="form-section" *ngIf="isEditMode() && appId && appForm.get('type')?.value === 'Frontend'">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <span nz-icon nzType="menu" nzTheme="outline" class="section-icon"></span>
+          </div>
+          <div class="section-header-content">
+            <h3 class="section-title">Frontend Modules</h3>
+            <p class="section-description">Menu structure for this frontend application</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+          <button 
+            nz-button 
+            nzType="dashed" 
+            class="add-item-btn"
+            (click)="openAddModuleModal()"
+            style="margin-bottom: 16px;">
+            <span nz-icon nzType="plus" nzTheme="outline"></span>
+            <span>Add Module</span>
+          </button>
+
+          <!-- Empty state -->
+          <div class="empty-app-access-hint" *ngIf="modules().length === 0 && !loadingModules()" style="margin-bottom: 16px;">
+            <span nz-icon nzType="inbox" nzTheme="outline" class="empty-icon"></span>
+            <h4>No Modules Configured</h4>
+            <p>Click the button above to configure menu structure for this application</p>
+          </div>
+
+          <nz-table
+            *ngIf="modules().length > 0"
+            #moduleTable
+            [nzData]="rootModules()"
+            [nzLoading]="loadingModules()"
+            [nzShowPagination]="false"
+            [nzSize]="'middle'">
+            <thead>
+              <tr>
+                <th nzWidth="50px"></th>
+                <th>Module</th>
+                <th nzWidth="80px" nzAlign="center">Icon</th>
+                <th nzWidth="100px" nzAlign="center">Order</th>
+                <th nzWidth="100px" nzAlign="center">Visible</th>
+                <th nzWidth="150px">Parent Module</th>
+                <th nzWidth="120px" nzAlign="center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-template ngFor let-module [ngForOf]="moduleTable.data" [ngForTrackBy]="trackByModuleId">
+                <tr>
+                  <td [nzExpand]="module.hasChildren && expandedModuleIds.has(module.moduleId)" 
+                      (nzExpandChange)="toggleModuleExpand(module.moduleId)"
+                      [nzShowExpand]="module.hasChildren"></td>
+                  <td>
+                    <div class="module-cell">
+                      <span nz-icon nzType="folder" 
+                            nzTheme="outline" 
+                            class="module-type-icon module-type-icon--parent"></span>
+                      <div class="module-info">
+                        <div class="module-name">
+                          {{ module.name }}
+                          <nz-badge *ngIf="module.hasChildren" 
+                                    [nzCount]="getChildModulesFor(module.moduleId).length" 
+                                    [nzStyle]="{ backgroundColor: '#1890ff', fontSize: '11px', minWidth: '18px', height: '18px', lineHeight: '18px' }"
+                                    style="margin-left: 8px;">
+                          </nz-badge>
+                        </div>
+                        <div class="module-key">
+                          <span nz-icon nzType="key" nzTheme="outline"></span>
+                          {{ module.key }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td nzAlign="center">
+                    <div class="icon-preview" *ngIf="module.icon">
+                      <span nz-icon [nzType]="module.icon" nzTheme="outline"></span>
+                    </div>
+                    <span *ngIf="!module.icon" style="color: #d9d9d9;">-</span>
+                  </td>
+                  <td nzAlign="center">
+                    <nz-tag [nzColor]="'blue'">{{ module.order }}</nz-tag>
+                  </td>
+                  <td nzAlign="center">
+                    <nz-badge *ngIf="module.visible" nzStatus="success" nzText="Visible"></nz-badge>
+                    <nz-badge *ngIf="!module.visible" nzStatus="default" nzText="Hidden"></nz-badge>
+                  </td>
+                  <td>
+                    <nz-tag nzColor="orange">
+                      <span nz-icon nzType="home" nzTheme="outline"></span>
+                      Root Module
+                    </nz-tag>
+                  </td>
+                  <td nzAlign="center">
+                    <button 
+                      nz-button 
+                      nzType="text" 
+                      nzSize="small" 
+                      nz-tooltip
+                      nzTooltipTitle="Edit"
+                      nzTooltipPlacement="top"
+                      nzTooltipTrigger="hover"
+                      [nzTooltipMouseEnterDelay]="0.1"
+                      [nzTooltipMouseLeaveDelay]="0"
+                      class="action-btn action-btn--edit" 
+                      (click)="onEditModule(module)"
+                      (mouseleave)="forceHideTooltips()">
+                      <span nz-icon nzType="edit" nzTheme="outline"></span>
+                    </button>
+                    <button 
+                      nz-button 
+                      nzType="text" 
+                      nzSize="small" 
+                      nz-tooltip
+                      nzTooltipTitle="Delete"
+                      nzTooltipPlacement="top"
+                      nzTooltipTrigger="hover"
+                      [nzTooltipMouseEnterDelay]="0.1"
+                      [nzTooltipMouseLeaveDelay]="0"
+                      class="action-btn action-btn--delete" 
+                      (click)="onDeleteModule(module)"
+                      (mouseleave)="forceHideTooltips()">
+                      <span nz-icon nzType="delete" nzTheme="outline"></span>
+                    </button>
+                  </td>
+                </tr>
+                <!-- Child Modules Rows -->
+                <ng-container *ngIf="module.hasChildren && expandedModuleIds.has(module.moduleId)">
+                  <tr *ngFor="let child of getChildModulesFor(module.moduleId); trackBy: trackByModuleId" class="child-row">
+                    <td></td>
+                    <td>
+                      <div class="module-cell child-module-cell">
+                        <span nz-icon nzType="file" 
+                              nzTheme="outline" 
+                              class="module-type-icon module-type-icon--child"></span>
+                        <div class="module-info">
+                          <div class="module-name">{{ child.name }}</div>
+                          <div class="module-key">
+                            <span nz-icon nzType="key" nzTheme="outline"></span>
+                            {{ child.key }}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td nzAlign="center">
+                      <div class="icon-preview" *ngIf="child.icon">
+                        <span nz-icon [nzType]="child.icon" nzTheme="outline"></span>
+                      </div>
+                      <span *ngIf="!child.icon" style="color: #d9d9d9;">-</span>
+                    </td>
+                    <td nzAlign="center">
+                      <nz-tag [nzColor]="'blue'">{{ child.order }}</nz-tag>
+                    </td>
+                    <td nzAlign="center">
+                      <nz-badge *ngIf="child.visible" nzStatus="success" nzText="Visible"></nz-badge>
+                      <nz-badge *ngIf="!child.visible" nzStatus="default" nzText="Hidden"></nz-badge>
+                    </td>
+                    <td>
+                      <nz-tag nzColor="blue">
+                        <span nz-icon nzType="folder" nzTheme="outline"></span>
+                        {{ module.name }}
+                      </nz-tag>
+                    </td>
+                    <td nzAlign="center">
+                      <button 
+                        nz-button 
+                        nzType="text" 
+                        nzSize="small" 
+                        nz-tooltip
+                        nzTooltipTitle="Edit"
+                        nzTooltipPlacement="top"
+                        nzTooltipTrigger="hover"
+                        [nzTooltipMouseEnterDelay]="0.1"
+                        [nzTooltipMouseLeaveDelay]="0"
+                        class="action-btn action-btn--edit" 
+                        (click)="onEditModule(child)"
+                        (mouseleave)="forceHideTooltips()">
+                        <span nz-icon nzType="edit" nzTheme="outline"></span>
+                      </button>
+                      <button 
+                        nz-button 
+                        nzType="text" 
+                        nzSize="small" 
+                        nz-tooltip
+                        nzTooltipTitle="Delete"
+                        nzTooltipPlacement="top"
+                        nzTooltipTrigger="hover"
+                        [nzTooltipMouseEnterDelay]="0.1"
+                        [nzTooltipMouseLeaveDelay]="0"
+                        class="action-btn action-btn--delete" 
+                        (click)="onDeleteModule(child)"
+                        (mouseleave)="forceHideTooltips()">
+                        <span nz-icon nzType="delete" nzTheme="outline"></span>
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+              </ng-template>
+            </tbody>
+          </nz-table>
+        </div>
+      </div>
+
+      <!-- Controller Management Section (Backend apps only) -->
+      <div class="form-section" *ngIf="isEditMode() && appId && appForm.get('type')?.value === 'Backend'">
+        <div class="section-header">
+          <div class="section-icon-wrapper gradient-purple">
+            <span nz-icon nzType="api" nzTheme="outline" class="section-icon"></span>
+          </div>
+          <div class="section-header-content">
+            <h3 class="section-title">Backend Controllers</h3>
+            <p class="section-description">API endpoints and routes for this backend application</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+          <button 
+            nz-button 
+            nzType="dashed" 
+            class="add-item-btn"
+            (click)="openAddControllerModal()"
+            style="margin-bottom: 16px;">
+            <span nz-icon nzType="plus" nzTheme="outline"></span>
+            <span>Add Controller</span>
+          </button>
+
+          <!-- Empty state -->
+          <div class="empty-app-access-hint" *ngIf="controllers().length === 0 && !loadingControllers()" style="margin-bottom: 16px;">
+            <span nz-icon nzType="inbox" nzTheme="outline" class="empty-icon"></span>
+            <h4>No Controllers Configured</h4>
+            <p>Controllers are created through the provision process</p>
+          </div>
+
+          <nz-table
+            *ngIf="controllers().length > 0"
+            #controllerTable
+            [nzData]="controllers()"
+            [nzLoading]="loadingControllers()"
+            [nzShowPagination]="false"
+            [nzSize]="'middle'">
+            <thead>
+              <tr>
+                <th nzWidth="50px"></th>
+                <th>Controller Name</th>
+                <th>Key</th>
+                <th style="width: 120px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-template ngFor let-controller [ngForOf]="controllerTable.data" [ngForTrackBy]="trackByControllerId">
+                <tr>
+                  <td [nzExpand]="expandedControllerIds.has(controller.id)" 
+                      (nzExpandChange)="toggleControllerExpand(controller.id)"
+                      [nzShowExpand]="getControllerRoutes(controller.id).length > 0"></td>
+                  <td>
+                    <span nz-icon nzType="api" nzTheme="outline" style="margin-right: 8px; color: #7c3aed;"></span>
+                    {{ controller.name }}
+                    <nz-badge *ngIf="getControllerRoutes(controller.id).length > 0" 
+                              [nzCount]="getControllerRoutes(controller.id).length" 
+                              [nzStyle]="{ backgroundColor: '#7c3aed', marginLeft: '8px' }"></nz-badge>
+                  </td>
+                  <td>
+                    <nz-tag nzColor="purple">{{ controller.key }}</nz-tag>
+                  </td>
+                  <td style="text-align: center;">
+                    <button 
+                      nz-button 
+                      nzType="text" 
+                      nzSize="small"
+                      nz-tooltip
+                      nzTooltipTitle="Edit"
+                      nzTooltipPlacement="top"
+                      nzTooltipTrigger="hover"
+                      [nzTooltipMouseEnterDelay]="0.1"
+                      [nzTooltipMouseLeaveDelay]="0"
+                      class="action-btn action-btn--edit"
+                      (click)="onEditController(controller)"
+                      (mouseleave)="forceHideTooltips()">
+                      <span nz-icon nzType="edit" nzTheme="outline"></span>
+                    </button>
+                    <button 
+                      nz-button 
+                      nzType="text" 
+                      nzSize="small"
+                      nz-tooltip
+                      nzTooltipTitle="Delete"
+                      nzTooltipPlacement="top"
+                      nzTooltipTrigger="hover"
+                      [nzTooltipMouseEnterDelay]="0.1"
+                      [nzTooltipMouseLeaveDelay]="0"
+                      class="action-btn action-btn--delete"
+                      (click)="onDeleteController(controller)"
+                      (mouseleave)="forceHideTooltips()">
+                      <span nz-icon nzType="delete" nzTheme="outline"></span>
+                    </button>
+                  </td>
+                </tr>
+                <tr [nzExpand]="expandedControllerIds.has(controller.id)">
+                  <td></td>
+                  <td colspan="3" style="padding: 0;">
+                    <div style="padding: 16px; background-color: #fafafa;">
+                      <h4 style="margin: 0 0 12px 0; font-size: 14px; color: #595959;">
+                        <span nz-icon nzType="api" nzTheme="outline" style="margin-right: 6px;"></span>
+                        Routes ({{ getControllerRoutes(controller.id).length }})
+                      </h4>
+                      <nz-table
+                        [nzData]="getControllerRoutes(controller.id)"
+                        [nzShowPagination]="false"
+                        [nzSize]="'small'"
+                        style="background: white;">
+                        <thead>
+                          <tr>
+                            <th>Route Name</th>
+                            <th nzWidth="100px">HTTP Method</th>
+                            <th>Matching Key</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let route of getControllerRoutes(controller.id)">
+                            <td>{{ route.routeName }}</td>
+                            <td>
+                              <nz-tag [nzColor]="route.httpMethod === 'GET' ? 'blue' : route.httpMethod === 'POST' ? 'green' : route.httpMethod === 'PUT' ? 'orange' : route.httpMethod === 'PATCH' ? 'purple' : 'red'">
+                                {{ route.httpMethod }}
+                              </nz-tag>
+                            </td>
+                            <td>
+                              <code style="font-size: 12px; color: #7c3aed;">{{ route.matchingKey }}</code>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </nz-table>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </nz-table>
+        </div>
+      </div>
+
+    </nz-spin>
+  </div>
+
+  <!-- Controller Modal -->
+  <nz-modal
+    [(nzVisible)]="isControllerModalVisible"
+    [nzTitle]="controllerModalTitleTpl"
+    [nzWidth]="600"
+    nzClassName="keu-modal"
+    (nzOnCancel)="handleControllerModalCancel()"
+    (nzOnOk)="handleControllerModalOk()"
+    [nzOkLoading]="savingController"
+    [nzOkText]="isEditingController ? 'Update' : 'Create'"
+    nzCancelText="Cancel">
+    <ng-template #controllerModalTitleTpl>
+      <div class="keu-modal-title">
+        <span class="keu-modal-title-icon keu-modal-title-icon--purple">
+          <span nz-icon nzType="api" nzTheme="outline"></span>
+        </span>
+        <span>{{ controllerModalTitle }}</span>
+      </div>
+    </ng-template>
+    <ng-container *nzModalContent>
+      <nz-alert
+        nzType="info"
+        nzMessage="Controllers are managed through provision"
+        nzDescription="Backend controllers are automatically created when you provision your application through the IAM Agent service. You can only delete controllers here."
+        nzShowIcon
+        class="keu-alert">
+      </nz-alert>
+      
+      <form nz-form [formGroup]="controllerForm" nzLayout="vertical" class="keu-modal-form">
+        <nz-form-item>
+          <nz-form-label nzRequired>Controller Name</nz-form-label>
+          <nz-form-control [nzErrorTip]="'Please enter controller name (min 3 characters)'">
+            <input
+              nz-input
+              formControlName="name"
+              placeholder="e.g., UserController"
+              [readOnly]="true"
+            />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label nzRequired>Controller Key</nz-form-label>
+          <nz-form-control [nzErrorTip]="'Please enter valid key (lowercase, numbers, :, _, - only)'">
+            <input
+              nz-input
+              formControlName="key"
+              placeholder="e.g., user-controller"
+              [readOnly]="true"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </form>
+    </ng-container>
+  </nz-modal>
+
+  <!-- Module Modal -->
+  <nz-modal
+    [(nzVisible)]="isModuleModalVisible"
+    [nzTitle]="moduleModalTitleTpl"
+    [nzWidth]="900"
+    nzClassName="keu-modal"
+    [nzBodyStyle]="{ 'max-height': '70vh', 'overflow-y': 'auto' }"
+    (nzOnCancel)="handleModuleModalCancel()"
+    (nzOnOk)="handleModuleModalOk()"
+    [nzOkLoading]="savingModule"
+    [nzOkText]="isEditingModule ? 'Update' : 'Create'"
+    nzCancelText="Cancel">
+    <ng-template #moduleModalTitleTpl>
+      <div class="keu-modal-title">
+        <span class="keu-modal-title-icon">
+          <span nz-icon nzType="menu" nzTheme="outline"></span>
+        </span>
+        <span>{{ moduleModalTitle }}</span>
+      </div>
+    </ng-template>
+    <ng-container *nzModalContent>
+      <form nz-form [formGroup]="moduleForm" nzLayout="vertical" class="keu-modal-form">
+        <!-- Row 1: Name and Key -->
+        <div nz-row [nzGutter]="16">
+          <div nz-col [nzSpan]="12">
+            <nz-form-item>
+              <nz-form-label nzRequired>Module Name</nz-form-label>
+              <nz-form-control [nzErrorTip]="'Please enter module name (min 3 characters)'">
+                <input
+                  nz-input
+                  formControlName="name"
+                  placeholder="e.g., User Management"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="12">
+            <nz-form-item>
+              <nz-form-label nzRequired>Module Key</nz-form-label>
+              <nz-form-control [nzErrorTip]="'Please enter valid key (lowercase, numbers, :, _, - only)'">
+                <input
+                  nz-input
+                  formControlName="key"
+                  placeholder="e.g., iam:iam:user"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+
+        <!-- Row 2: Icon and Order -->
+        <div nz-row [nzGutter]="16">
+          <div nz-col [nzSpan]="12">
+            <nz-form-item>
+              <nz-form-label>Icon</nz-form-label>
+              <nz-form-control>
+                <div class="input-wrapper">
+                  <select formControlName="icon" class="enhanced-select">
+                    <option value="">Select an icon (optional)</option>
+                    <option *ngFor="let icon of availableIcons" [value]="icon.value">
+                      {{ icon.label }}
+                    </option>
+                  </select>
+                </div>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+
+          <div nz-col [nzSpan]="12">
+            <nz-form-item>
+              <nz-form-label nzRequired>Display Order</nz-form-label>
+              <nz-form-control [nzErrorTip]="'Please enter order number'">
+                <nz-input-number
+                  formControlName="order"
+                  [nzMin]="0"
+                  [nzStep]="1"
+                  class="full-width"
+                  placeholder="0"
+                ></nz-input-number>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+
+        <!-- Row 3: Parent Module and Route Path -->
+        <div nz-row [nzGutter]="16">
+          <div nz-col [nzSpan]="12">
+            <nz-form-item>
+              <nz-form-label>Parent Module</nz-form-label>
+              <nz-form-control>
+                <div class="input-wrapper">
+                  <select formControlName="parentModuleId" class="enhanced-select">
+                    <option value="">Select parent module (optional)</option>
+                    <option *ngFor="let parent of parentModuleOptions()" [value]="parent.moduleId">
+                      {{ parent.name }}
+                    </option>
+                  </select>
+                </div>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+
+          <div nz-col [nzSpan]="12">
+            <nz-form-item>
+              <nz-form-label>Route Path</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  formControlName="path"
+                  placeholder="e.g., /admin/users, /dashboard"
+                />
+              </nz-form-control>
+              <div class="modal-field-hint">
+                <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+                Leave empty for menu groups.
+              </div>
+            </nz-form-item>
+          </div>
+        </div>
+
+        <nz-form-item>
+          <nz-form-label>Required Permissions</nz-form-label>
+          <nz-form-control>
+            <div class="permission-tags-container">
+              <nz-tag
+                *ngFor="let tag of permissionTags"
+                nzMode="closeable"
+                (nzOnClose)="handlePermissionClose(tag)"
+                class="permission-tag">
+                {{ tag }}
+              </nz-tag>
+              <input
+                #permissionInput
+                type="text"
+                nz-input
+                [(ngModel)]="permissionInputValue"
+                [ngModelOptions]="{standalone: true}"
+                (keydown.enter)="$event.preventDefault(); handlePermissionInputConfirm()"
+                placeholder="Type permission and press Enter"
+                class="permission-input"
+              />
+            </div>
+          </nz-form-control>
+          <div class="modal-field-hint">
+            <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+            List of permissions required to access this module (e.g., user:read, admin:write)
+          </div>
+        </nz-form-item>
+
+        <!-- Backend Routes Section -->
+        <nz-form-item>
+          <nz-form-label>Filter by Application</nz-form-label>
+          <nz-form-control>
+            <div class="input-wrapper">
+              <select
+                [(ngModel)]="selectedAppId"
+                (ngModelChange)="onAppFilterChange($event)"
+                [ngModelOptions]="{standalone: true}"
+                class="enhanced-select">
+                <option [ngValue]="null">-- Select an application --</option>
+                <option *ngFor="let app of availableApps()" [ngValue]="app.id">
+                  {{ app.name }}
+                </option>
+              </select>
+            </div>
+          </nz-form-control>
+          <div class="modal-field-hint">
+            <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+            Select a backend application to browse its routes. You can switch between apps — selected routes are preserved.
+          </div>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Assigned Backend Routes (Optional)</nz-form-label>
+          <nz-form-control>
+            @if (!selectedAppId && transferData.length === 0) {
+              <nz-alert
+                nzType="info"
+                nzMessage="Select an application above to browse and assign backend routes."
+                nzShowIcon>
+              </nz-alert>
+            } @else {
+              <nz-transfer
+                [nzDataSource]="transferData"
+                [nzDisabled]="loadingBackendRoutes()"
+                [nzShowSearch]="true"
+                [nzShowSelectAll]="true"
+                [nzFilterOption]="filterTransferOption"
+                [nzTitles]="['Available Routes', 'Selected Routes']"
+                [nzRender]="renderTransferItem"
+                [nzFooter]="transferFooter"
+                (nzChange)="handleTransferChange($event)">
+              </nz-transfer>
+            }
+            
+            <!-- Custom render template for transfer items -->
+            <ng-template #renderTransferItem let-item>
+              <div class="transfer-item">
+                <div class="transfer-item-info">
+                  <div class="transfer-item-title">{{ item.title }}</div>
+                  <div class="transfer-item-desc">{{ item.description }}</div>
+                </div>
+                <nz-tag [nzColor]="getHttpMethodColor(item.httpMethod)" class="transfer-item-method">
+                  {{ item.httpMethod }}
+                </nz-tag>
+              </div>
+            </ng-template>
+
+            <!-- Footer template -->
+            <ng-template #transferFooter let-direction>
+              <div class="transfer-footer">
+                {{ direction === 'left' ? 'Available' : 'Selected' }}
+              </div>
+            </ng-template>
+
+            <div class="modal-field-hint">
+              <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+              Backend routes that can be accessed when this module's permissions are granted
+            </div>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label nzRequired>Visible</nz-form-label>
+          <nz-form-control>
+            <nz-switch
+              formControlName="visible"
+              [nzCheckedChildren]="'Show'"
+              [nzUnCheckedChildren]="'Hide'">
+            </nz-switch>
+          </nz-form-control>
+        </nz-form-item>
+      </form>
+    </ng-container>
+  </nz-modal>
+</div>

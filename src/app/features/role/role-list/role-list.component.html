@@ -1,0 +1,218 @@
+<div class="role-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <span class="page-icon">
+          <span nz-icon nzType="safety" nzTheme="outline"></span>
+        </span>
+        <div class="title-group">
+          <h1 class="page-title">Role Management</h1>
+          <p class="page-subtitle">Manage roles and access control permissions</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card stat-card-total" (click)="onStatCardClick(null)" [class.active]="statusFilter === null">
+      <div class="stat-icon">
+        <span nz-icon nzType="safety" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ statsTotal() }}</div>
+        <div class="stat-label">Total Roles</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-active" (click)="onStatCardClick(0)" [class.active]="statusFilter === 0">
+      <div class="stat-icon">
+        <span nz-icon nzType="check-circle" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ statsActive() }}</div>
+        <div class="stat-label">Active</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-inactive" (click)="onStatCardClick(1)" [class.active]="statusFilter === 1">
+      <div class="stat-icon">
+        <span nz-icon nzType="stop" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ statsInactive() }}</div>
+        <div class="stat-label">Inactive</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-users">
+      <div class="stat-icon">
+        <span nz-icon nzType="team" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ statsUsers() }}</div>
+        <div class="stat-label">Total Assignments</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card-policies">
+      <div class="stat-icon">
+        <span nz-icon nzType="safety-certificate" nzTheme="outline" class="stat-icon-inner"></span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ statsPolicies() }}</div>
+        <div class="stat-label">Total Policies</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & Actions Bar -->
+  <div class="filters-card">
+    <div class="filters-row">
+      <div class="filters-left">
+        <div class="filter-group">
+          <span nz-icon nzType="filter" nzTheme="outline" class="filter-icon"></span>
+          <select
+            class="filter-select"
+            [value]="statusFilter ?? ''"
+            (change)="onStatusFilterChange($any($event.target).value === '' ? null : $any(+$any($event.target).value))">
+            <option value="">All Status</option>
+            <option value="0">Active</option>
+            <option value="1">Inactive</option>
+          </select>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-group search-group">
+          <span nz-icon nzType="search" class="search-icon"></span>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search roles..."
+            [(ngModel)]="searchValue"
+            (ngModelChange)="onSearch($event)"
+          />
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button nz-button nzType="primary" class="create-btn" routerLink="/iam/roles/create">
+          <span nz-icon nzType="plus"></span>
+          New Role
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title-group">
+        <div class="title-row">
+          <span class="live-dot"></span>
+          <h2 class="table-title">Role Data</h2>
+          <span class="table-count">{{ total() }}</span>
+        </div>
+        <p class="table-subtitle">Manage and review all authorization roles</p>
+      </div>
+      <div class="table-actions-hint">
+        <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+        Showing {{ roles().length }} of {{ total() }}
+      </div>
+    </div>
+
+    <nz-table
+      #roleTable
+      [nzData]="roles()"
+      [nzLoading]="loading()"
+      [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      [nzFrontPagination]="false"
+      (nzPageIndexChange)="onPageIndexChange($event)"
+      (nzPageSizeChange)="onPageSizeChange($event)"
+      [nzShowSizeChanger]="true"
+      [nzPageSizeOptions]="[10, 20, 50, 100]"
+      nzSize="middle"
+      class="data-table">
+      <thead>
+        <tr>
+          <th nzWidth="280px">Role</th>
+          <th nzWidth="120px" nzAlign="center">Users</th>
+          <th nzWidth="120px" nzAlign="center">Policies</th>
+          <th nzWidth="100px">Status</th>
+          <th nzAlign="center" nzWidth="90px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let role of roles(); trackBy: trackByRoleId">
+          <td>
+            <div class="role-info">
+              <div class="role-icon-cell">
+                <span nz-icon nzType="safety" nzTheme="outline"></span>
+              </div>
+              <div>
+                <div class="role-name">{{ role.name }}</div>
+                <div class="role-key">
+                  <span nz-icon nzType="key" nzTheme="outline"></span>
+                  {{ role.key }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td nzAlign="center">
+            <span class="count-pill count-pill--blue">
+              {{ role.userCount }}
+            </span>
+          </td>
+          <td nzAlign="center">
+            <span class="count-pill count-pill--green">
+              {{ role.policyCount }}
+            </span>
+          </td>
+          <td>
+            <nz-tag [class]="'status-tag status-tag--' + (role.status === 0 ? 'active' : 'inactive')">
+              <span nz-icon [nzType]="role.status === 0 ? 'check-circle' : 'stop'" nzTheme="outline"></span>
+              {{ role.status === 0 ? 'Active' : 'Inactive' }}
+            </nz-tag>
+          </td>
+          <td nzAlign="center">
+            <div class="action-group">
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                nz-tooltip
+                nzTooltipTitle="Edit"
+                nzTooltipPlacement="top"
+                nzTooltipTrigger="hover"
+                [nzTooltipMouseEnterDelay]="0.1"
+                [nzTooltipMouseLeaveDelay]="0"
+                [routerLink]="['/iam/roles', role.id]"
+                class="action-btn action-btn--edit"
+                (mouseleave)="forceHideTooltips()">
+                <span nz-icon nzType="edit" nzTheme="outline"></span>
+              </button>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                nz-tooltip
+                nzTooltipTitle="Delete"
+                nzTooltipPlacement="top"
+                nzTooltipTrigger="hover"
+                [nzTooltipMouseEnterDelay]="0.1"
+                [nzTooltipMouseLeaveDelay]="0"
+                nz-popconfirm
+                nzPopconfirmTitle="Are you sure you want to delete this role?"
+                nzPopconfirmPlacement="topRight"
+                (nzOnConfirm)="deleteRole(role.id, role.name)"
+                class="action-btn action-btn--delete"
+                (mouseleave)="forceHideTooltips()">
+                <span nz-icon nzType="delete" nzTheme="outline"></span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </div>
+</div>
