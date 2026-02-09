@@ -54,7 +54,7 @@ export class MfeOverlayContainer extends OverlayContainer {
   protected override _createContainer(): void {
     super._createContainer();
     if (this._containerElement) {
-      this._containerElement.setAttribute('data-mfe', 'remote-iam');
+      this._containerElement.setAttribute('data-mfe', 'remote-module-x');
     }
   }
 }

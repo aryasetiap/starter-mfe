@@ -12,12 +12,12 @@ import { REMOTE_CONFIG } from './constants/remote.constants';
  * It uses the wrapper element pattern for better isolation and cross-version compatibility.
  *
  * Key features:
- * - Custom element: remote-iam-root
+ * - Custom element: remote-module-x-root
  * - Router connection for navigation synchronization
  * - Standalone component with minimal dependencies
  */
 @Component({
-  selector: 'app-remote-iam-root',
+  selector: 'app-remote-module-x-root',
   standalone: true,
   imports: [RouterOutlet, RouterModule],
   templateUrl: './app.html',

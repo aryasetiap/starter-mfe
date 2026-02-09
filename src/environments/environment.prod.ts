@@ -3,10 +3,10 @@
  */
 export const environment = {
   production: true,
-  remoteMfeName: 'remoteIam',
+  remoteMfeName: 'remoteModuleX',
   
   // Production URL (Kong Gateway)
-  remoteBaseUrl: 'https://demo-coreapbn.kemenkeu.go.id/mfe/iam',
+  remoteBaseUrl: 'https://demo-coreapbn.kemenkeu.go.id/mod-x',
   
   // Backend IAM API
   apiUrl: 'https://demo-coreapbn.kemenkeu.go.id/api/apbn/iam/api'

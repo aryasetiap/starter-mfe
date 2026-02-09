@@ -15,8 +15,8 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   ],
   template: `
     <div class="dashboard">
-      <h1 class="dashboard__title">IAM Dashboard</h1>
-      <p class="dashboard__description">Welcome to Identity and Access Management system</p>
+      <h1 class="dashboard__title">Starter Dashboard</h1>
+      <p class="dashboard__description">Welcome to Starter Dashboard</p>
       
       <div nz-row [nzGutter]="16" class="dashboard__grid">
         <div nz-col [nzSpan]="6">

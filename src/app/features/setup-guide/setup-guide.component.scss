@@ -1,0 +1,338 @@
+.setup-guide-container {
+  min-height: 100vh;
+  background: #f0f2f5;
+  padding: 24px;
+
+  .header-card {
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+
+    .header-content {
+      h1 {
+        color: white;
+        font-size: 32px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        [nz-icon] {
+          font-size: 36px;
+        }
+      }
+
+      p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 16px;
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .content-layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+
+      ::ng-deep {
+        .ant-anchor-wrapper {
+          background: white;
+          padding: 16px;
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .ant-anchor-link {
+          padding: 2px 0;
+          margin-bottom: 2px;
+        }
+
+        .ant-anchor-link-title {
+          font-size: 14px;
+          line-height: 1.5;
+          padding-left: 8px;
+        }
+
+        .ant-anchor-ink::before {
+          width: 2px;
+        }
+      }
+    }
+
+    .main-content {
+      flex: 1;
+      max-width: 1200px;
+
+      nz-divider {
+        margin: 32px 0;
+      }
+
+      section {
+        margin-bottom: 24px;
+        scroll-margin-top: 100px; // For smooth anchor scrolling
+
+        &:not(:first-child) {
+          margin-top: 16px;
+        }
+
+        nz-card {
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+          ::ng-deep {
+            .ant-card-head-title {
+              font-size: 20px;
+              font-weight: 600;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .steps-container {
+    margin-top: 24px;
+  }
+
+  .naming-rules {
+    margin-top: 16px;
+
+    h3 {
+      margin-bottom: 16px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    ul {
+      list-style: none;
+      padding-left: 0;
+
+      li {
+        padding: 6px 0;
+        font-size: 14px;
+        line-height: 1.6;
+
+        code {
+          background: #f5f5f5;
+          padding: 2px 8px;
+          border-radius: 4px;
+          font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+          font-size: 13px;
+          color: #d73a49;
+        }
+      }
+    }
+  }
+
+  .info-list {
+    margin-top: 16px;
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 6px;
+    border-left: 3px solid #1890ff;
+
+    h4 {
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1890ff;
+    }
+
+    ul, ol {
+      margin-bottom: 0;
+      padding-left: 24px;
+
+      li {
+        padding: 4px 0;
+        font-size: 14px;
+        line-height: 1.6;
+
+        &:not(:last-child) {
+          margin-bottom: 4px;
+          padding-bottom: 4px;
+          border-bottom: 1px dashed #e8e8e8;
+        }
+
+        strong {
+          color: #262626;
+        }
+
+        code {
+          background: white;
+          padding: 2px 8px;
+          border-radius: 4px;
+          font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+          font-size: 13px;
+          color: #d73a49;
+          border: 1px solid #e8e8e8;
+        }
+      }
+    }
+  }
+
+  .example-box {
+    background: #f6f8fa;
+    border-left: 4px solid #1890ff;
+    padding: 16px;
+    margin-top: 16px;
+    border-radius: 4px;
+
+    h4 {
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1890ff;
+    }
+
+    ul {
+      margin-bottom: 0;
+      padding-left: 20px;
+
+      li {
+        padding: 4px 0;
+        font-size: 14px;
+        line-height: 1.6;
+
+        &:not(:last-child) {
+          margin-bottom: 2px;
+        }
+
+        code {
+          background: white;
+          padding: 2px 8px;
+          border-radius: 4px;
+          font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+          font-size: 13px;
+          color: #d73a49;
+          border: 1px solid #e1e4e8;
+        }
+      }
+    }
+  }
+
+  .code-block {
+    background: #282c34;
+    color: #abb2bf;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+
+    code {
+      color: #abb2bf;
+    }
+  }
+
+  .error-block {
+    background: #fff1f0;
+    color: #cf1322;
+    padding: 12px;
+    border-radius: 4px;
+    border: 1px solid #ffa39e;
+    margin: 8px 0;
+    font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+    font-size: 13px;
+
+    code {
+      color: #cf1322;
+    }
+  }
+
+  .port-table {
+    margin-top: 16px;
+
+    h4 {
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  .issue-content {
+    p {
+      margin-bottom: 8px;
+
+      strong {
+        color: #1890ff;
+      }
+    }
+  }
+
+  nz-divider {
+    margin: 32px 0;
+  }
+
+  nz-alert {
+    margin-bottom: 16px;
+  }
+
+  // Responsive
+  @media (max-width: 1200px) {
+    .content-layout {
+      flex-direction: column;
+
+      .sidebar {
+        width: 100%;
+        position: static;
+      }
+    }
+  }
+
+  // Production URL styling
+  .production-url-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1890ff !important;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      color: #40a9ff !important;
+      text-decoration: underline;
+    }
+
+    &:active {
+      color: #096dd9 !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    padding: 16px;
+
+    .header-card {
+      .header-content {
+        h1 {
+          font-size: 24px;
+
+          [nz-icon] {
+            font-size: 28px;
+          }
+        }
+
+        p {
+          font-size: 14px;
+        }
+      }
+    }
+
+    .code-block,
+    .error-block {
+      font-size: 12px;
+      padding: 12px;
+    }
+  }
+}

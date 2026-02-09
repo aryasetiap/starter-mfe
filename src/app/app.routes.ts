@@ -2,12 +2,16 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'iam',
+    path: 'mod-x',
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'
+      },
+      {
+        path: 'setup-guide',
+        loadComponent: () => import('./features/setup-guide/setup-guide.component').then(m => m.SetupGuideComponent)
       },
       {
         path: 'dashboard',
@@ -77,7 +81,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'iam',
+    redirectTo: 'mod-x',
     pathMatch: 'full'
   }
 ];

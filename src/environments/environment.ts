@@ -3,7 +3,7 @@
  */
 export const environment = {
   production: false,
-  remoteMfeName: 'remoteIam',
+  remoteMfeName: 'remoteModuleX',
   
   // Development URLs
   remoteBaseUrl: 'http://localhost:4202',

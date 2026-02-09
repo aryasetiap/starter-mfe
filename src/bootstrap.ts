@@ -26,27 +26,27 @@ declare global {
 
   const overlayContainer = app.injector.get(OverlayContainer) as MfeOverlayContainer;
 
-  const RemoteIamElement = createCustomElement(App, {
+  const RemoteModuleXElement = createCustomElement(App, {
     injector: app.injector,
   });
 
-  customElements.define('remote-iam-root', RemoteIamElement);
+  customElements.define('remote-modulex-root', RemoteModuleXElement);
 
   // Monitor when the custom element is removed from the DOM.
   // Use MutationObserver on document.body to detect removal of our element.
-  // When the shell navigates away, it removes <remote-iam-root>.
+  // When the shell navigates away, it removes <remote-module-x-root>.
   // We need to clean up CDK overlay panes so they don't get stuck.
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       for (const removedNode of Array.from(mutation.removedNodes)) {
         // Check if our custom element (or a parent containing it) was removed
         if (removedNode instanceof HTMLElement &&
-            (removedNode.tagName === 'REMOTE-IAM-ROOT' ||
-             removedNode.querySelector?.('remote-iam-root'))) {
+            (removedNode.tagName === 'REMOTE-MODULEX-ROOT' ||
+             removedNode.querySelector?.('remote-modulex-root'))) {
           try {
             overlayContainer.disposeOverlays();
           } catch (e) {
-            console.warn('[Remote IAM] Overlay cleanup error:', e);
+            console.warn('[Remote Module X] Overlay cleanup error:', e);
           }
         }
       }

@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "remote-iam": {
+    "remote-module-x": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -22,10 +22,10 @@
           "options": {},
           "configurations": {
             "production": {
-              "target": "remote-iam:esbuild:production"
+              "target": "remote-module-x:esbuild:production"
             },
             "development": {
-              "target": "remote-iam:esbuild:development",
+              "target": "remote-module-x:esbuild:development",
               "dev": true
             }
           },
@@ -34,7 +34,7 @@
         "serve": {
           "builder": "@angular-architects/native-federation:build",
           "options": {
-            "target": "remote-iam:serve-original:development",
+            "target": "remote-module-x:serve-original:development",
             "rebuildDelay": 0,
             "dev": true,
             "port": 0
@@ -107,15 +107,15 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "remote-iam:esbuild:production"
+              "buildTarget": "remote-module-x:esbuild:production"
             },
             "development": {
-              "buildTarget": "remote-iam:esbuild:development"
+              "buildTarget": "remote-module-x:esbuild:development"
             }
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4210
+            "port": 4201
           }
         }
       }

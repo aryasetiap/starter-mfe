@@ -45,7 +45,7 @@ COPY nginx.conf /etc/nginx/nginx.conf
 
 # Copy built application from builder stage
 # Angular 20+ with esbuild outputs to dist/dashboard/browser
-COPY --from=builder /app/dist/remote-iam/browser /usr/share/nginx/html
+COPY --from=builder /app/dist/remote-module-x/browser /usr/share/nginx/html
 
 # Note: remoteEntry.json should already be in the output directory from Native Federation build
 

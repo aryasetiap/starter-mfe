@@ -1,13 +1,13 @@
-<nz-layout class="iam-layout">
+<nz-layout class="starter-layout">
   <!-- Header -->
-  <nz-header class="iam-header">
+  <nz-header class="starter-header">
     <div class="header-content">
       <!-- Logo & Title -->
       <div class="header-left">
         <div class="logo-section">
           <nz-icon nzType="shield" nzTheme="twotone" [nzTwotoneColor]="'#0c63ad'" class="logo-icon" />
           <div class="logo-text">
-            <span class="app-name">IAM System</span>
+            <span class="app-name">Starter System</span>
             <span class="app-subtitle">Identity & Access Management</span>
           </div>
         </div>
@@ -43,7 +43,7 @@
   <nz-layout class="content-layout">
     <!-- Sidebar -->
     <nz-sider
-      class="iam-sidebar"
+      class="starter-sidebar"
       [nzWidth]="260"
       [nzCollapsible]="true"
       [nzCollapsed]="false"
@@ -60,14 +60,14 @@
             <nz-icon nzType="home" nzTheme="outline" />
           </nz-breadcrumb-item>
           <nz-breadcrumb-item>
-            <span>IAM</span>
+            <span>Starter</span>
           </nz-breadcrumb-item>
           <!-- Dynamic breadcrumb will be added by child components -->
         </nz-breadcrumb>
       </div>
 
       <!-- Page Content -->
-      <nz-content class="iam-content">
+      <nz-content class="starter-content">
         <div class="content-wrapper">
           <router-outlet />
         </div>

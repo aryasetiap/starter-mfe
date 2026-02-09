@@ -13,31 +13,36 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     label: 'Dashboard',
     icon: 'home',
-    path: '/iam/dashboard'
+    path: '/mod-x/dashboard'
+  },
+  {
+    label: 'Setup Guide',
+    icon: 'book',
+    path: '/mod-x/setup-guide'
   },
   {
     label: 'Users',
     icon: 'person',
-    path: '/iam/users'
+    path: '/mod-x/users'
   },
   {
     label: 'Roles',
     icon: 'verified_user',
-    path: '/iam/roles'
+    path: '/mod-x/roles'
   },
   {
     label: 'Policies',
     icon: 'policy',
-    path: '/iam/policies'
+    path: '/mod-x/policies'
   },
   {
     label: 'Applications',
     icon: 'apps',
-    path: '/iam/apps'
+    path: '/mod-x/apps'
   },
   {
     label: 'Portfolios',
     icon: 'folder',
-    path: '/iam/portfolios'
+    path: '/mod-x/portfolios'
   }
 ];

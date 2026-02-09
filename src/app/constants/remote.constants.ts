@@ -4,15 +4,15 @@ import { environment } from '../../environments/environment';
  * Remote IAM MFE configuration constants
  */
 export const REMOTE_CONFIG = {
-  NAME: 'remoteIam',
-  DISPLAY_NAME: 'IAM',
+  NAME: 'remoteModuleX',
+  DISPLAY_NAME: 'ModuleX',
   
   /**
    * Get base URL for assets based on environment
    * 
    * Development (localhost:4202 standalone): '' (relative path)
    * Development (localhost:4200 via shell): 'http://localhost:4202'
-   * Production (Kong Gateway): 'http://10.123.123.148/fe/remote-iam'
+   * Production (Kong Gateway): 'http://10.123.123.148/fe/remote-module-x'
    */
   get ASSETS_BASE_URL(): string {
     if (environment.production) {

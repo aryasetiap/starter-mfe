@@ -2,7 +2,7 @@ const { withNativeFederation, shareAll } = require('@angular-architects/native-f
 
 module.exports = withNativeFederation({
 
-  name: 'remoteIam',
+  name: 'remoteModuleX',
 
   exposes: {
     './web-components': './src/bootstrap.ts'
