@@ -17,7 +17,7 @@ import { REMOTE_CONFIG } from './constants/remote.constants';
  * - Standalone component with minimal dependencies
  */
 @Component({
-  selector: 'app-remote-module-x-root',
+  selector: 'app-remote-module-root',
   standalone: true,
   imports: [RouterOutlet, RouterModule],
   templateUrl: './app.html',

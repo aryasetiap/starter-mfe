@@ -20,15 +20,13 @@
         <nz-link nzHref="#federation" nzTitle="3. federation.config.js"></nz-link>
         <nz-link nzHref="#constants" nzTitle="4. remote.constants.ts"></nz-link>
         <nz-link nzHref="#bootstrap" nzTitle="5. bootstrap.ts"></nz-link>
-        <nz-link nzHref="#index-html" nzTitle="6. index.html"></nz-link>
-        <nz-link nzHref="#app-ts" nzTitle="7. app.ts"></nz-link>
-        <nz-link nzHref="#environment" nzTitle="8. environment files"></nz-link>
-        <nz-link nzHref="#routes" nzTitle="9. app.routes.ts"></nz-link>
-        <nz-link nzHref="#angular-json" nzTitle="10. angular.json"></nz-link>
-        <nz-link nzHref="#docker" nzTitle="11. Docker & Nginx"></nz-link>
-        <nz-link nzHref="#port" nzTitle="12. Port Setup"></nz-link>
-        <nz-link nzHref="#install" nzTitle="13. Clean Install"></nz-link>
-        <nz-link nzHref="#integration" nzTitle="14. Verify Shell Configuration"></nz-link>
+        <nz-link nzHref="#environment" nzTitle="6. environment files"></nz-link>
+        <nz-link nzHref="#routes" nzTitle="7. app.routes.ts"></nz-link>
+        <nz-link nzHref="#angular-json" nzTitle="8. angular.json"></nz-link>
+        <nz-link nzHref="#docker" nzTitle="9. Docker & Nginx"></nz-link>
+        <nz-link nzHref="#port" nzTitle="10. Port Setup"></nz-link>
+        <nz-link nzHref="#install" nzTitle="11. Clean Install"></nz-link>
+        <nz-link nzHref="#integration" nzTitle="12. Verify Shell Configuration"></nz-link>
         <nz-link nzHref="#summary" nzTitle="Summary"></nz-link>
       </nz-anchor>
     </div>
@@ -207,42 +205,9 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
 
       <nz-divider></nz-divider>
 
-      <!-- Index.html -->
-      <section id="index-html">
-        <nz-card nzTitle="6. Update index.html" [nzBordered]="true">
-          <pre class="code-block"><code [textContent]="indexHtmlCode"></code></pre>
-
-          <div class="info-list">
-            <h4 nz-typography>Yang harus diganti:</h4>
-            <ul>
-              <li><strong>title:</strong> Nama module di browser tab</li>
-              <li><strong>app tag:</strong> Selector root component (lowercase dengan dash)</li>
-            </ul>
-          </div>
-        </nz-card>
-      </section>
-
-      <nz-divider></nz-divider>
-
-      <!-- App.ts -->
-      <section id="app-ts">
-        <nz-card nzTitle="7. Update app.ts" [nzBordered]="true">
-          <pre class="code-block"><code [textContent]="appTsCode"></code></pre>
-
-          <nz-alert
-            nzType="warning"
-            nzMessage="Selector harus match dengan tag di index.html!"
-            [nzCloseable]="false"
-            nzShowIcon>
-          </nz-alert>
-        </nz-card>
-      </section>
-
-      <nz-divider></nz-divider>
-
       <!-- Environment -->
       <section id="environment">
-        <nz-card nzTitle="8. Update environment files" [nzBordered]="true">
+        <nz-card nzTitle="6. Update environment files" [nzBordered]="true">
           <h4 nz-typography>environment.ts (Development):</h4>
           <pre class="code-block"><code [textContent]="environmentDevCode"></code></pre>
 
@@ -264,7 +229,7 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
 
       <!-- Routes -->
       <section id="routes">
-        <nz-card nzTitle="9. Update app.routes.ts" [nzBordered]="true">
+        <nz-card nzTitle="7. Update app.routes.ts" [nzBordered]="true">
           <pre class="code-block"><code>{{`export const routes: Routes = [
   {
     path: 'mod-y',  // ← GANTI (sesuai dengan routes shell)
@@ -297,7 +262,7 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
 
       <!-- Angular.json -->
       <section id="angular-json">
-        <nz-card nzTitle="10. Update angular.json" [nzBordered]="true">
+        <nz-card nzTitle="8. Update angular.json" [nzBordered]="true">
           <nz-alert
             nzType="warning"
             nzMessage="File ini sangat penting!"
@@ -346,7 +311,7 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
 
       <!-- Docker -->
       <section id="docker">
-        <nz-card nzTitle="11. Update Dockerfile" [nzBordered]="true">
+        <nz-card nzTitle="9. Update Dockerfile" [nzBordered]="true">
           <h4 nz-typography>Dockerfile:</h4>
           <pre class="code-block"><code>{{`COPY --from=builder /app/dist/remote-module-y/browser /usr/share/nginx/html`}}</code></pre>
         </nz-card>
@@ -356,7 +321,7 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
 
       <!-- Port -->
       <section id="port">
-        <nz-card nzTitle="12. Update Port di Development" [nzBordered]="true">
+        <nz-card nzTitle="10. Update Port di Development" [nzBordered]="true">
           <pre class="code-block"><code>{{`// angular.json
 "serve": {
   "options": {
@@ -378,7 +343,7 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
 
       <!-- Clean Install -->
       <section id="install">
-        <nz-card nzTitle="13. Clean Install Dependencies" [nzBordered]="true">
+        <nz-card nzTitle="11. Clean Install Dependencies" [nzBordered]="true">
           <pre class="code-block"><code>{{`# 1. Remove existing
 rm -rf node_modules pnpm-lock.yaml .angular dist
 
@@ -397,7 +362,7 @@ pnpm start`}}</code></pre>
 
       <!-- Integration -->
       <section id="integration">
-        <nz-card nzTitle="14. Verify Shell Configuration" [nzBordered]="true">
+        <nz-card nzTitle="12. Verify Shell Configuration" [nzBordered]="true">
           <h4 nz-typography>A. Update Shell's federation.manifest.json</h4>
           <pre class="code-block"><code>{{`{
   "remoteModuleX": "http://localhost:4201/remoteEntry.json",
