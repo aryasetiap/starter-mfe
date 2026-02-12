@@ -8,12 +8,6 @@
       <p nz-typography nzType="secondary">
         Dokumentasi lengkap untuk <strong>Setup</strong> project MFE baru dari template starter.
       </p>
-      <!-- <button *hasPermission="'dev-app:dev-module:module-x:iam.api.-controllers.-user:create'" nz-button nzType="primary">
-        <span nz-icon nzType="plus"></span> Create Item
-      </button>
-      <button *hasPermission="'dev-app:dev-module:module-x:iam.api.-controllers.-user:edit'" nz-button nzType="primary">
-        <span nz-icon nzType="plus"></span> Edit Item
-      </button> -->
     </div>
   </nz-card>
 
@@ -350,8 +344,7 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
           <section id="docker">
             <nz-card nzTitle="11. Update Dockerfile" [nzBordered]="true">
               <h4 nz-typography>Dockerfile:</h4>
-              <pre
-                class="code-block"><code>{{`COPY --from=builder /app/dist/remote-module-y/browser /usr/share/nginx/html`}}</code></pre>
+              <pre class="code-block"><code>{{`COPY --from=builder /app/dist/remote-module-y/browser /usr/share/nginx/html`}}</code></pre>
             </nz-card>
           </section>
 
