@@ -97,7 +97,9 @@ import {
   IdcardFill,
   AimOutline,
   BuildOutline,
-  BankOutline
+  BankOutline,
+  RocketTwoTone,
+  FlagTwoTone
 } from '@ant-design/icons-angular/icons';
 
 /**
@@ -201,7 +203,9 @@ const icons = [
   IdcardFill,
   AimOutline,
   BuildOutline,
-  BankOutline
+  BankOutline,
+  RocketTwoTone,
+  FlagTwoTone
 ];
 
 export const appConfig: ApplicationConfig = {

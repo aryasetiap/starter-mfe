@@ -11,6 +11,7 @@ import { NzCollapseModule } from 'ng-zorro-antd/collapse';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzAnchorModule } from 'ng-zorro-antd/anchor';
+import { HasPermissionDirective } from '../../core/permissions';
 
 @Component({
   selector: 'app-setup-guide',
@@ -27,7 +28,8 @@ import { NzAnchorModule } from 'ng-zorro-antd/anchor';
     NzCollapseModule,
     NzIconModule,
     NzButtonModule,
-    NzAnchorModule
+    NzAnchorModule,
+    HasPermissionDirective
   ],
   templateUrl: './setup-guide.component.html',
   styleUrls: ['./setup-guide.component.scss']

@@ -3,78 +3,88 @@
     <div class="header-content">
       <h1 nz-typography>
         <span nz-icon nzType="rocket" nzTheme="twotone"></span>
-        Panduan Setup Module Federation (MFE) Starter
+        Setup Guide: MFE Starter
       </h1>
       <p nz-typography nzType="secondary">
-        Setup Guide Page ini berisi langkah-langkah yang <strong>HARUS</strong> dilakukan saat menggunakan starter project ini untuk membuat MFE baru.
+        Dokumentasi lengkap untuk <strong>Setup</strong> project MFE baru dari template starter.
       </p>
+      <!-- <button *hasPermission="'dev-app:dev-module:module-x:iam.api.-controllers.-user:create'" nz-button nzType="primary">
+        <span nz-icon nzType="plus"></span> Create Item
+      </button>
+      <button *hasPermission="'dev-app:dev-module:module-x:iam.api.-controllers.-user:edit'" nz-button nzType="primary">
+        <span nz-icon nzType="plus"></span> Edit Item
+      </button> -->
     </div>
   </nz-card>
 
   <!-- Navigation Anchor -->
   <div class="content-layout">
-    <div class="sidebar">
-      <nz-anchor [nzAffix]="true" [nzOffsetTop]="80">
-        <nz-link nzHref="#naming" nzTitle="1. Naming Convention"></nz-link>
-        <nz-link nzHref="#package-json" nzTitle="2. package.json"></nz-link>
-        <nz-link nzHref="#federation" nzTitle="3. federation.config.js"></nz-link>
-        <nz-link nzHref="#constants" nzTitle="4. remote.constants.ts"></nz-link>
-        <nz-link nzHref="#bootstrap" nzTitle="5. bootstrap.ts"></nz-link>
-        <nz-link nzHref="#index-html" nzTitle="6. index.html"></nz-link>
-        <nz-link nzHref="#app-ts" nzTitle="7. app.ts"></nz-link>
-        <nz-link nzHref="#environment" nzTitle="8. environment files"></nz-link>
-        <nz-link nzHref="#routes" nzTitle="9. app.routes.ts"></nz-link>
-        <nz-link nzHref="#angular-json" nzTitle="10. angular.json"></nz-link>
-        <nz-link nzHref="#docker" nzTitle="11. Docker & Nginx"></nz-link>
-        <nz-link nzHref="#port" nzTitle="12. Port Setup"></nz-link>
-        <nz-link nzHref="#install" nzTitle="13. Clean Install"></nz-link>
-        <nz-link nzHref="#integration" nzTitle="14. Verify Shell Configuration"></nz-link>
-        <nz-link nzHref="#summary" nzTitle="Summary"></nz-link>
-      </nz-anchor>
-    </div>
+        <div class="sidebar">
+          <nz-anchor [nzAffix]="true" [nzOffsetTop]="20">
+            <nz-link nzHref="#naming" nzTitle="1. Naming Convention"></nz-link>
+            <nz-link nzHref="#package-json" nzTitle="2. package.json"></nz-link>
+            <nz-link nzHref="#federation" nzTitle="3. federation.config.js"></nz-link>
+            <nz-link nzHref="#constants" nzTitle="4. remote.constants.ts"></nz-link>
+            <nz-link nzHref="#bootstrap" nzTitle="5. bootstrap.ts"></nz-link>
+            <nz-link nzHref="#index-html" nzTitle="6. index.html"></nz-link>
+            <nz-link nzHref="#app-ts" nzTitle="7. app.ts"></nz-link>
+            <nz-link nzHref="#environment" nzTitle="8. environment files"></nz-link>
+            <nz-link nzHref="#routes" nzTitle="9. app.routes.ts"></nz-link>
+            <nz-link nzHref="#angular-json" nzTitle="10. angular.json"></nz-link>
+            <nz-link nzHref="#docker" nzTitle="11. Docker & Nginx"></nz-link>
+            <nz-link nzHref="#port" nzTitle="12. Port Setup"></nz-link>
+            <nz-link nzHref="#install" nzTitle="13. Clean Install"></nz-link>
+            <nz-link nzHref="#integration" nzTitle="14. Verify Shell Configuration"></nz-link>
+            <nz-link nzHref="#summary" nzTitle="Summary"></nz-link>
+          </nz-anchor>
+        </div>
 
-    <div class="main-content">
+        <div class="main-content">
 
-      <!-- Naming Convention -->
-      <section id="naming">
-        <nz-card nzTitle="1. Rename Module Name" [nzBordered]="true">
-          <nz-alert
-            nzType="warning"
-            nzMessage="Naming Convention Penting!"
-            nzDescription="Konsistensi naming akan mencegah banyak error di kemudian hari"
-            [nzCloseable]="false"
-            nzShowIcon>
-          </nz-alert>
+          <!-- Naming Convention -->
+          <section id="naming">
+            <nz-card nzTitle="1. Rename Module Name" [nzBordered]="true">
+              <nz-alert nzType="warning" nzMessage="Naming Convention Penting!"
+                nzDescription="Konsistensi naming akan mencegah banyak error di kemudian hari" [nzCloseable]="false"
+                nzShowIcon>
+              </nz-alert>
 
-          <div class="naming-rules">
-            <h3 nz-typography>Aturan Penamaan:</h3>
-            <ul>
-              <li><strong>Module Name:</strong> <nz-tag nzColor="blue">PascalCase</nz-tag> - Format: <code>remoteModule[ModuleName]</code></li>
-              <li><strong>Custom Element:</strong> <nz-tag nzColor="green">lowercase-with-dash</nz-tag> - Format: <code>remote-module-[name]-root</code></li>
-              <li><strong>Folder/File:</strong> <nz-tag nzColor="orange">kebab-case</nz-tag> - Format: <code>remote-module-[name]</code></li>
-              <li><strong>Route Path:</strong> <nz-tag nzColor="purple">lowercase</nz-tag> - Format: <code>/[modulename]</code></li>
-            </ul>
+              <div class="naming-rules">
+                <h3 nz-typography>Aturan Penamaan:</h3>
+                <ul>
+                  <li><strong>Module Name:</strong> <nz-tag nzColor="blue">PascalCase</nz-tag> - Format:
+                    <code>remoteModule[ModuleName]</code></li>
+                  <li><strong>Custom Element:</strong> <nz-tag nzColor="green">lowercase-with-dash</nz-tag> - Format:
+                    <code>remote-module-[name]-root</code></li>
+                  <li><strong>Folder/File:</strong> <nz-tag nzColor="orange">kebab-case</nz-tag> - Format:
+                    <code>remote-module-[name]</code></li>
+                  <li><strong>Route Path:</strong> <nz-tag nzColor="purple">lowercase</nz-tag> - Format:
+                    <code>/[modulename]</code></li>
+                </ul>
 
-            <div class="example-box">
-              <h4 nz-typography>Contoh: Module Y</h4>
-              <ul>
-                <li>Module: <code>remoteModuleY</code></li>
-                <li>Custom Element: <code>remote-moduley-root</code></li>
-                <li>Folder: <code>/remote-module-y/</code></li>
-                <li>Route: <code>/mod-y</code></li>
-                <li>Development URL: <a href="https://demo-coreapbn.kemenkeu.go.id/mod-y" target="_blank" rel="noopener noreferrer" style="color: #1890ff; text-decoration: underline;">https://demo-coreapbn.kemenkeu.go.id/mod-y</a></li>
-              </ul>
-            </div>
-          </div>
-        </nz-card>
-      </section>
+                <div class="example-box">
+                  <h4 nz-typography>Contoh: Module Y</h4>
+                  <ul>
+                    <li>Module: <code>remoteModuleY</code></li>
+                    <li>Custom Element: <code>remote-moduley-root</code></li>
+                    <li>Folder: <code>/remote-module-y/</code></li>
+                    <li>Route: <code>/mod-y</code></li>
+                    <li>Development URL: <a href="https://demo-coreapbn.kemenkeu.go.id/mod-y" target="_blank"
+                        rel="noopener noreferrer"
+                        style="color: #1890ff; text-decoration: underline;">https://demo-coreapbn.kemenkeu.go.id/mod-y</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Package.json -->
-      <section id="package-json">
-        <nz-card nzTitle="2. Update package.json" [nzBordered]="true">
-          <pre class="code-block"><code>{{`
+          <!-- Package.json -->
+          <section id="package-json">
+            <nz-card nzTitle="2. Update package.json" [nzBordered]="true">
+              <pre class="code-block"><code>{{`
           {
             "name": "remote-module-y",  // ← GANTI
             "version": "1.0.0",
@@ -87,28 +97,28 @@
                 "serve:prod": "ng serve remote-module-y --configuration production --base-href /mfe/module-y/"  // ← GANTI
             }`
 }}</code></pre>
-          
-          <div class="info-list">
-            <h4 nz-typography>Yang harus diganti:</h4>
-            <ul>
-              <li><strong>name:</strong> Nama package</li>
-              <li><strong>description:</strong> Deskripsi module</li>
-              <li><strong>start script:</strong> <code>ng serve</code> command</li>
-              <li><strong>build script:</strong> <code>ng build</code> command</li>
-              <li><strong>build:prod script:</strong> Build command dengan base-href production</li>
-              <li><strong>serve:prod script:</strong> Serve command dengan base-href production</li>
-              <li><strong>base-href:</strong> Path production (gunakan <code>/mfe/module-y/</code>)</li>
-            </ul>
-          </div>
-        </nz-card>
-      </section>
 
-      <nz-divider></nz-divider>
+              <div class="info-list">
+                <h4 nz-typography>Yang harus diganti:</h4>
+                <ul>
+                  <li><strong>name:</strong> Nama package</li>
+                  <li><strong>description:</strong> Deskripsi module</li>
+                  <li><strong>start script:</strong> <code>ng serve</code> command</li>
+                  <li><strong>build script:</strong> <code>ng build</code> command</li>
+                  <li><strong>build:prod script:</strong> Build command dengan base-href production</li>
+                  <li><strong>serve:prod script:</strong> Serve command dengan base-href production</li>
+                  <li><strong>base-href:</strong> Path production (gunakan <code>/mfe/module-y/</code>)</li>
+                </ul>
+              </div>
+            </nz-card>
+          </section>
 
-      <!-- Federation Config -->
-      <section id="federation">
-        <nz-card nzTitle="3. Update federation.config.js" [nzBordered]="true">
-          <pre class="code-block"><code>{{`module.exports = withNativeFederation({
+          <nz-divider></nz-divider>
+
+          <!-- Federation Config -->
+          <section id="federation">
+            <nz-card nzTitle="3. Update federation.config.js" [nzBordered]="true">
+              <pre class="code-block"><code>{{`module.exports = withNativeFederation({
   name: 'remoteModuleY',  // ← GANTI (PascalCase)
 
   exposes: {
@@ -120,37 +130,34 @@
   }
 });`}}</code></pre>
 
-          <nz-tag nzColor="red">PENTING</nz-tag>
-          <span> Nama harus PascalCase dan konsisten dengan remote.constants.ts</span>
-        </nz-card>
-      </section>
+              <nz-tag nzColor="red">PENTING</nz-tag>
+              <span> Nama harus PascalCase dan konsisten dengan remote.constants.ts</span>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Remote Constants -->
-      <section id="constants">
-        <nz-card nzTitle="4. Update remote.constants.ts" [nzBordered]="true">
-          <pre class="code-block"><code>{{`export const REMOTE_CONFIG = {
+          <!-- Remote Constants -->
+          <section id="constants">
+            <nz-card nzTitle="4. Update remote.constants.ts" [nzBordered]="true">
+              <pre class="code-block"><code>{{`export const REMOTE_CONFIG = {
   NAME: 'remoteModuleY',           // ← GANTI (sesuai federation.config.js)
   DISPLAY_NAME: 'Module Y'         // ← GANTI 
 } as const;`}}</code></pre>
-        </nz-card>
-      </section>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Bootstrap -->
-      <section id="bootstrap">
-        <nz-card nzTitle="5. Update bootstrap.ts" [nzBordered]="true">
-          <nz-alert
-            nzType="error"
-            nzMessage="CRITICAL: Custom Element Name HARUS Lowercase!"
-            nzDescription="Jika tidak lowercase, akan error 'not a valid custom element name'"
-            [nzCloseable]="false"
-            nzShowIcon>
-          </nz-alert>
+          <!-- Bootstrap -->
+          <section id="bootstrap">
+            <nz-card nzTitle="5. Update bootstrap.ts" [nzBordered]="true">
+              <nz-alert nzType="error" nzMessage="CRITICAL: Custom Element Name HARUS Lowercase!"
+                nzDescription="Jika tidak lowercase, akan error 'not a valid custom element name'" [nzCloseable]="false"
+                nzShowIcon>
+              </nz-alert>
 
-          <pre class="code-block"><code>{{`// Di bagian customElements.define()
+              <pre class="code-block"><code>{{`// Di bagian customElements.define()
 const elementName = 'remote-moduley-root';  // ← GANTI (lowercase + dash)
 
 customElements.define(elementName, RemoteModuleYElement);
@@ -175,97 +182,95 @@ const observer = new MutationObserver((mutations) => {
 
 observer.observe(document.body, { childList: true, subtree: true });`}}</code></pre>
 
-          <div class="example-box">
-            <h4 nz-typography>Format Custom Element:</h4>
-            <ul>
-              <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> HARUS lowercase</li>
-              <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> HARUS contain dash (-)</li>
-              <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> Format: <code>remote-module[x|y|z]-root</code></li>
-              <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> Contoh: <code>remote-moduley-root</code></li>
-            </ul>
-          </div>
-
-          <nz-alert
-            nzType="info"
-            nzMessage="PENTING: Update MutationObserver"
-            [nzCloseable]="false"
-            nzShowIcon>
-            <ng-container *nzAlertDescription>
-              <div style="margin-top: 8px;">
-                <p style="margin-bottom: 8px;"><strong>Yang harus diganti di MutationObserver:</strong></p>
-                <ul style="margin: 0; padding-left: 20px;">
-                  <li><code>removedNode.tagName === 'REMOTE-MODULEY-ROOT'</code> - Uppercase tag name</li>
-                  <li><code>removedNode.querySelector?.('remote-moduley-root')</code> - Lowercase selector</li>
-                  <li><code>console.warn('[Module Y] Overlay cleanup error:', e)</code> - Module name di log</li>
+              <div class="example-box">
+                <h4 nz-typography>Format Custom Element:</h4>
+                <ul>
+                  <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> HARUS
+                    lowercase</li>
+                  <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> HARUS
+                    contain dash (-)</li>
+                  <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> Format:
+                    <code>remote-module[x|y|z]-root</code></li>
+                  <li><span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'"></span> Contoh:
+                    <code>remote-moduley-root</code></li>
                 </ul>
-                <p style="margin-top: 12px; margin-bottom: 0;"><strong>Fungsi:</strong> Membersihkan CDK overlay (modal, dropdown, tooltip) saat module di-unmount dari shell untuk mencegah memory leak.</p>
               </div>
-            </ng-container>
-          </nz-alert>
-        </nz-card>
-      </section>
 
-      <nz-divider></nz-divider>
+              <nz-alert nzType="info" nzMessage="PENTING: Update MutationObserver" [nzCloseable]="false" nzShowIcon>
+                <ng-container *nzAlertDescription>
+                  <div style="margin-top: 8px;">
+                    <p style="margin-bottom: 8px;"><strong>Yang harus diganti di MutationObserver:</strong></p>
+                    <ul style="margin: 0; padding-left: 20px;">
+                      <li><code>removedNode.tagName === 'REMOTE-MODULEY-ROOT'</code> - Uppercase tag name</li>
+                      <li><code>removedNode.querySelector?.('remote-moduley-root')</code> - Lowercase selector</li>
+                      <li><code>console.warn('[Module Y] Overlay cleanup error:', e)</code> - Module name di log</li>
+                    </ul>
+                    <p style="margin-top: 12px; margin-bottom: 0;"><strong>Fungsi:</strong> Membersihkan CDK overlay
+                      (modal, dropdown, tooltip) saat module di-unmount dari shell untuk mencegah memory leak.</p>
+                  </div>
+                </ng-container>
+              </nz-alert>
+            </nz-card>
+          </section>
 
-      <!-- Index.html -->
-      <section id="index-html">
-        <nz-card nzTitle="6. Update index.html" [nzBordered]="true">
-          <pre class="code-block"><code [textContent]="indexHtmlCode"></code></pre>
+          <nz-divider></nz-divider>
 
-          <div class="info-list">
-            <h4 nz-typography>Yang harus diganti:</h4>
-            <ul>
-              <li><strong>title:</strong> Nama module di browser tab</li>
-              <li><strong>app tag:</strong> Selector root component (lowercase dengan dash)</li>
-            </ul>
-          </div>
-        </nz-card>
-      </section>
+          <!-- Index.html -->
+          <section id="index-html">
+            <nz-card nzTitle="6. Update index.html" [nzBordered]="true">
+              <pre class="code-block"><code [textContent]="indexHtmlCode"></code></pre>
 
-      <nz-divider></nz-divider>
+              <div class="info-list">
+                <h4 nz-typography>Yang harus diganti:</h4>
+                <ul>
+                  <li><strong>title:</strong> Nama module di browser tab</li>
+                  <li><strong>app tag:</strong> Selector root component (lowercase dengan dash)</li>
+                </ul>
+              </div>
+            </nz-card>
+          </section>
 
-      <!-- App.ts -->
-      <section id="app-ts">
-        <nz-card nzTitle="7. Update app.ts" [nzBordered]="true">
-          <pre class="code-block"><code [textContent]="appTsCode"></code></pre>
+          <nz-divider></nz-divider>
 
-          <nz-alert
-            nzType="warning"
-            nzMessage="Selector harus match dengan tag di index.html!"
-            [nzCloseable]="false"
-            nzShowIcon>
-          </nz-alert>
-        </nz-card>
-      </section>
+          <!-- App.ts -->
+          <section id="app-ts">
+            <nz-card nzTitle="7. Update app.ts" [nzBordered]="true">
+              <pre class="code-block"><code [textContent]="appTsCode"></code></pre>
 
-      <nz-divider></nz-divider>
+              <nz-alert nzType="warning" nzMessage="Selector harus match dengan tag di index.html!"
+                [nzCloseable]="false" nzShowIcon>
+              </nz-alert>
+            </nz-card>
+          </section>
 
-      <!-- Environment -->
-      <section id="environment">
-        <nz-card nzTitle="8. Update environment files" [nzBordered]="true">
-          <h4 nz-typography>environment.ts (Development):</h4>
-          <pre class="code-block"><code [textContent]="environmentDevCode"></code></pre>
+          <nz-divider></nz-divider>
 
-          <h4 nz-typography>environment.prod.ts (Production):</h4>
-          <pre class="code-block"><code [textContent]="environmentProdCode"></code></pre>
+          <!-- Environment -->
+          <section id="environment">
+            <nz-card nzTitle="8. Update environment files" [nzBordered]="true">
+              <h4 nz-typography>environment.ts (Development):</h4>
+              <pre class="code-block"><code [textContent]="environmentDevCode"></code></pre>
 
-          <div class="info-list">
-            <h4 nz-typography>Yang harus diganti:</h4>
-            <ul>
-              <li><strong>remoteMfeName:</strong> Nama module (PascalCase, sesuai federation.config.js)</li>
-              <li><strong>remoteBaseUrl:</strong> Base URL untuk development (dengan port) dan production</li>
-              <li><strong>apiUrl:</strong> Backend API endpoint untuk module ini</li>
-            </ul>
-          </div>
-        </nz-card>
-      </section>
+              <h4 nz-typography>environment.prod.ts (Production):</h4>
+              <pre class="code-block"><code [textContent]="environmentProdCode"></code></pre>
 
-      <nz-divider></nz-divider>
+              <div class="info-list">
+                <h4 nz-typography>Yang harus diganti:</h4>
+                <ul>
+                  <li><strong>remoteMfeName:</strong> Nama module (PascalCase, sesuai federation.config.js)</li>
+                  <li><strong>remoteBaseUrl:</strong> Base URL untuk development (dengan port) dan production</li>
+                  <li><strong>apiUrl:</strong> Backend API endpoint untuk module ini</li>
+                </ul>
+              </div>
+            </nz-card>
+          </section>
 
-      <!-- Routes -->
-      <section id="routes">
-        <nz-card nzTitle="9. Update app.routes.ts" [nzBordered]="true">
-          <pre class="code-block"><code>{{`export const routes: Routes = [
+          <nz-divider></nz-divider>
+
+          <!-- Routes -->
+          <section id="routes">
+            <nz-card nzTitle="9. Update app.routes.ts" [nzBordered]="true">
+              <pre class="code-block"><code>{{`export const routes: Routes = [
   {
     path: 'mod-y',  // ← GANTI (sesuai dengan routes shell)
     children: [
@@ -288,98 +293,92 @@ observer.observe(document.body, { childList: true, subtree: true });`}}</code></
   }
 ];`}}</code></pre>
 
-          <nz-tag nzColor="cyan">Tips:</nz-tag>
-          <span> Gunakan nama yang sama dengan routes shell</span>
-        </nz-card>
-      </section>
+              <nz-tag nzColor="cyan">Tips:</nz-tag>
+              <span> Gunakan nama yang sama dengan routes shell</span>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Angular.json -->
-      <section id="angular-json">
-        <nz-card nzTitle="10. Update angular.json" [nzBordered]="true">
-          <nz-alert
-            nzType="warning"
-            nzMessage="File ini sangat penting!"
-            nzDescription="Contains project configuration, build settings, dan port"
-            [nzCloseable]="false"
-            nzShowIcon>
-          </nz-alert>
+          <!-- Angular.json -->
+          <section id="angular-json">
+            <nz-card nzTitle="10. Update angular.json" [nzBordered]="true">
+              <nz-alert nzType="warning" nzMessage="File ini sangat penting!"
+                nzDescription="Contains project configuration, build settings, dan port" [nzCloseable]="false"
+                nzShowIcon>
+              </nz-alert>
 
-          <div class="info-list">
-            <h4 nz-typography>Yang harus diganti:</h4>
-            <ul>
-              <li><strong>Project name</strong> di root object: <code>"remote-module-y"</code></li>
-              <li><strong>build target:</strong> <code>remote-module-y:esbuild:production</code></li>
-              <li><strong>development target:</strong> <code>remote-module-y:esbuild:development</code></li>
-              <li><strong>serve target:</strong> <code>remote-module-y:serve-original:development</code></li>
-              <li><strong>outputPath:</strong> <code>dist/remote-module-y</code></li>
-              <li><strong>port</strong> di serve.options: Port unik (4202, 4203, dst)</li>
-            </ul>
-          </div>
+              <div class="info-list">
+                <h4 nz-typography>Yang harus diganti:</h4>
+                <ul>
+                  <li><strong>Project name</strong> di root object: <code>"remote-module-y"</code></li>
+                  <li><strong>build target:</strong> <code>remote-module-y:esbuild:production</code></li>
+                  <li><strong>development target:</strong> <code>remote-module-y:esbuild:development</code></li>
+                  <li><strong>serve target:</strong> <code>remote-module-y:serve-original:development</code></li>
+                  <li><strong>outputPath:</strong> <code>dist/remote-module-y</code></li>
+                  <li><strong>port</strong> di serve.options: Port unik (4202, 4203, dst)</li>
+                </ul>
+              </div>
 
-          <div class="port-table">
-            <h4 nz-typography>Port Assignment:</h4>
-            <nz-table #portTable [nzData]="[
+              <div class="port-table">
+                <h4 nz-typography>Port Assignment:</h4>
+                <nz-table #portTable [nzData]="[
               {module: 'Module X', port: '4201'},
               {module: 'Module Y', port: '4202'},
               {module: '[Module Baru]', port: '4203+'}
             ]" [nzShowPagination]="false" nzSize="small">
-              <thead>
-                <tr>
-                  <th>Module</th>
-                  <th>Port</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let data of portTable.data">
-                  <td>{{ data.module }}</td>
-                  <td><nz-tag nzColor="processing">{{ data.port }}</nz-tag></td>
-                </tr>
-              </tbody>
-            </nz-table>
-          </div>
-        </nz-card>
-      </section>
+                  <thead>
+                    <tr>
+                      <th>Module</th>
+                      <th>Port</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let data of portTable.data">
+                      <td>{{ data.module }}</td>
+                      <td><nz-tag nzColor="processing">{{ data.port }}</nz-tag></td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </div>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Docker -->
-      <section id="docker">
-        <nz-card nzTitle="11. Update Dockerfile" [nzBordered]="true">
-          <h4 nz-typography>Dockerfile:</h4>
-          <pre class="code-block"><code>{{`COPY --from=builder /app/dist/remote-module-y/browser /usr/share/nginx/html`}}</code></pre>
-        </nz-card>
-      </section>
+          <!-- Docker -->
+          <section id="docker">
+            <nz-card nzTitle="11. Update Dockerfile" [nzBordered]="true">
+              <h4 nz-typography>Dockerfile:</h4>
+              <pre
+                class="code-block"><code>{{`COPY --from=builder /app/dist/remote-module-y/browser /usr/share/nginx/html`}}</code></pre>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Port -->
-      <section id="port">
-        <nz-card nzTitle="12. Update Port di Development" [nzBordered]="true">
-          <pre class="code-block"><code>{{`// angular.json
+          <!-- Port -->
+          <section id="port">
+            <nz-card nzTitle="12. Update Port di Development" [nzBordered]="true">
+              <pre class="code-block"><code>{{`// angular.json
 "serve": {
   "options": {
     "port": 4202  // ← Unique port
   }
 }`}}</code></pre>
 
-          <nz-alert
-            nzType="info"
-            nzMessage="Setiap MFE harus punya port unik!"
-            nzDescription="Module X: 4201 | Module Y: 4202 | [Baru]: 4203+"
-            [nzCloseable]="false"
-            nzShowIcon>
-          </nz-alert>
-        </nz-card>
-      </section>
+              <nz-alert nzType="info" nzMessage="Setiap MFE harus punya port unik!"
+                nzDescription="Module X: 4201 | Module Y: 4202 | [Baru]: 4203+" [nzCloseable]="false" nzShowIcon>
+              </nz-alert>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Clean Install -->
-      <section id="install">
-        <nz-card nzTitle="13. Clean Install Dependencies" [nzBordered]="true">
-          <pre class="code-block"><code>{{`# 1. Remove existing
+          <!-- Clean Install -->
+          <section id="install">
+            <nz-card nzTitle="13. Clean Install Dependencies" [nzBordered]="true">
+              <pre class="code-block"><code>{{`# 1. Remove existing
 rm -rf node_modules pnpm-lock.yaml .angular dist
 
 # 2. Fresh install
@@ -390,23 +389,23 @@ pnpm build
 
 # 4. Start dev server
 pnpm start`}}</code></pre>
-        </nz-card>
-      </section>
+            </nz-card>
+          </section>
 
-      <nz-divider></nz-divider>
+          <nz-divider></nz-divider>
 
-      <!-- Integration -->
-      <section id="integration">
-        <nz-card nzTitle="14. Verify Shell Configuration" [nzBordered]="true">
-          <h4 nz-typography>A. Update Shell's federation.manifest.json</h4>
-          <pre class="code-block"><code>{{`{
+          <!-- Integration -->
+          <section id="integration">
+            <nz-card nzTitle="14. Verify Shell Configuration" [nzBordered]="true">
+              <h4 nz-typography>A. Update Shell's federation.manifest.json</h4>
+              <pre class="code-block"><code>{{`{
   "remoteModuleX": "http://localhost:4201/remoteEntry.json",
   "remoteModuleY": "http://localhost:4202/remoteEntry.json"  // ← TAMBAH
   // Production: "https://demo-coreapbn.kemenkeu.go.id/remoteEntry.json"
 }`}}</code></pre>
 
-          <h4 nz-typography>B. Verify Shell's app.routes.ts</h4>
-          <pre class="code-block"><code>{{`{
+              <h4 nz-typography>B. Verify Shell's app.routes.ts</h4>
+              <pre class="code-block"><code>{{`{
   matcher: startsWith('mod-y'),
   component: MainLayoutComponent,
   data: { 
@@ -427,67 +426,70 @@ pnpm start`}}</code></pre>
   ]
 }`}}</code></pre>
 
-        </nz-card>
-      </section>
-
-      <nz-divider></nz-divider>
-
-      <!-- Summary -->
-      <section id="summary">
-        <nz-card [nzBordered]="true">
-          <ng-container *nzTitle>
-            <span nz-icon nzType="file-text" nzTheme="twotone"></span> Summary: Quick Changes List
-          </ng-container>
-          
-          <h3 nz-typography style="margin-top: 0; margin-bottom: 16px;">
-            <span nz-icon nzType="profile" nzTheme="outline"></span>
-            Daftar File yang Harus Diubah
-          </h3>
-          
-          <nz-table #configTable [nzData]="configFiles" [nzShowPagination]="false" nzSize="small">
-            <thead>
-              <tr>
-                <th>File</th>
-                <th>What to Change</th>
-                <th>Example</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let data of configTable.data">
-                <td><code>{{ data.file }}</code></td>
-                <td>{{ data.change }}</td>
-                <td><nz-tag nzColor="blue">{{ data.example }}</nz-tag></td>
-              </tr>
-            </tbody>
-          </nz-table>
+            </nz-card>
+          </section>
 
           <nz-divider></nz-divider>
 
-          <h4 nz-typography><span nz-icon nzType="flag" nzTheme="twotone"></span> Final Steps</h4>
-          <nz-steps [nzCurrent]="3" nzSize="small">
-            <nz-step nzTitle="Find & Replace" nzDescription="Update config files: package.json, federation.config.js, constants, bootstrap.ts, routes, angular.json"></nz-step>
-            <nz-step nzTitle="Clean Install" nzDescription="rm -rf node_modules pnpm-lock.yaml && pnpm install"></nz-step>
-            <nz-step nzTitle="Verify Shell" nzDescription="Check federation.manifest.json dan app.routes.ts di shell"></nz-step>
-            <nz-step nzTitle="Start Development" nzDescription="pnpm start"></nz-step>
-          </nz-steps>
-          
-          <nz-divider></nz-divider>
-          
-          <div style="background: #f6ffed; border: 1px solid #b7eb8f; border-radius: 4px; padding: 16px; display: flex; align-items: flex-start; gap: 12px;">
-            <span nz-icon nzType="check-circle" nzTheme="filled" style="color: #52c41a; font-size: 20px; margin-top: 2px;"></span>
-            <div style="flex: 1;">
-              <div style="font-weight: 600; color: rgba(0,0,0,0.85); margin-bottom: 8px;">Development URL</div>
-              <a href="https://demo-coreapbn.kemenkeu.go.id/mod-y" 
-                 target="_blank" 
-                 rel="noopener noreferrer" 
-                 style="font-size: 16px; font-weight: 600; color: #1890ff; text-decoration: underline; display: inline-flex; align-items: center; gap: 8px;">
-                <span nz-icon nzType="link" nzTheme="outline" style="font-size: 18px;"></span>
-                https://demo-coreapbn.kemenkeu.go.id/mod-y
-              </a>
-            </div>
-          </div>
-        </nz-card>
-      </section>
-    </div>
-  </div>
+          <!-- Summary -->
+          <section id="summary">
+            <nz-card [nzBordered]="true">
+              <ng-container *nzTitle>
+                <span nz-icon nzType="file-text" nzTheme="twotone"></span> Summary: Quick Changes List
+              </ng-container>
+
+              <h3 nz-typography style="margin-top: 0; margin-bottom: 16px;">
+                <span nz-icon nzType="profile" nzTheme="outline"></span>
+                Daftar File yang Harus Diubah
+              </h3>
+
+              <nz-table #configTable [nzData]="configFiles" [nzShowPagination]="false" nzSize="small">
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>What to Change</th>
+                    <th>Example</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let data of configTable.data">
+                    <td><code>{{ data.file }}</code></td>
+                    <td>{{ data.change }}</td>
+                    <td><nz-tag nzColor="blue">{{ data.example }}</nz-tag></td>
+                  </tr>
+                </tbody>
+              </nz-table>
+
+              <nz-divider></nz-divider>
+
+              <h4 nz-typography><span nz-icon nzType="flag" nzTheme="twotone"></span> Final Steps</h4>
+              <nz-steps [nzCurrent]="3" nzSize="small">
+                <nz-step nzTitle="Find & Replace"
+                  nzDescription="Update config files: package.json, federation.config.js, constants, bootstrap.ts, routes, angular.json"></nz-step>
+                <nz-step nzTitle="Clean Install"
+                  nzDescription="rm -rf node_modules pnpm-lock.yaml && pnpm install"></nz-step>
+                <nz-step nzTitle="Verify Shell"
+                  nzDescription="Check federation.manifest.json dan app.routes.ts di shell"></nz-step>
+                <nz-step nzTitle="Start Development" nzDescription="pnpm start"></nz-step>
+              </nz-steps>
+
+              <nz-divider></nz-divider>
+
+              <div
+                style="background: #f6ffed; border: 1px solid #b7eb8f; border-radius: 4px; padding: 16px; display: flex; align-items: flex-start; gap: 12px;">
+                <span nz-icon nzType="check-circle" nzTheme="filled"
+                  style="color: #52c41a; font-size: 20px; margin-top: 2px;"></span>
+                <div style="flex: 1;">
+                  <div style="font-weight: 600; color: rgba(0,0,0,0.85); margin-bottom: 8px;">Development URL</div>
+                  <a href="https://demo-coreapbn.kemenkeu.go.id/mod-y" target="_blank" rel="noopener noreferrer"
+                    style="font-size: 16px; font-weight: 600; color: #1890ff; text-decoration: underline; display: inline-flex; align-items: center; gap: 8px;">
+                    <span nz-icon nzType="link" nzTheme="outline" style="font-size: 18px;"></span>
+                    https://demo-coreapbn.kemenkeu.go.id/mod-y
+                  </a>
+                </div>
+              </div>
+            </nz-card>
+          </section>
+        </div>
+      </div>
 </div>
