@@ -32,9 +32,19 @@ declare global {
 
   customElements.define('remote-modulex-root', RemoteModuleXElement);
 
-  // Monitor when the custom element is removed from the DOM.
+  // Cleanup function to be called on unmount
+  const cleanupOverlays = () => {
+    try {
+      overlayContainer.disposeOverlays();
+      console.log('[Remote Module X] Overlays cleaned up');
+    } catch (e) {
+      console.warn('[Remote Module X] Overlay cleanup error:', e);
+    }
+  };
+
+  // Strategy 1: Monitor when the custom element is removed from the DOM.
   // Use MutationObserver on document.body to detect removal of our element.
-  // When the shell navigates away, it removes <remote-module-x-root>.
+  // When the shell navigates away, it removes <remote-modulex-root>.
   // We need to clean up CDK overlay panes so they don't get stuck.
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
@@ -43,17 +53,44 @@ declare global {
         if (removedNode instanceof HTMLElement &&
             (removedNode.tagName === 'REMOTE-MODULEX-ROOT' ||
              removedNode.querySelector?.('remote-modulex-root'))) {
-          try {
-            overlayContainer.disposeOverlays();
-          } catch (e) {
-            console.warn('[Remote Module X] Overlay cleanup error:', e);
-          }
+          cleanupOverlays();
         }
       }
     }
   });
 
   observer.observe(document.body, { childList: true, subtree: true });
+
+  // Strategy 2: Listen for shell cleanup event (MOST RELIABLE)
+  document.addEventListener('shell-cleanup', (event: Event) => {
+    const customEvent = event as CustomEvent;
+    if (customEvent.detail?.elementName === 'remote-modulex-root') {
+      console.log('[Remote Module X] Shell cleanup event received');
+      cleanupOverlays();
+    }
+  });
+
+  // Strategy 3: Cleanup on visibility change
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      const moduleRoot = document.querySelector('remote-modulex-root');
+      if (!moduleRoot) {
+        cleanupOverlays();
+      }
+    }
+  });
+
+  // Strategy 4: Periodic check for stale overlays (fallback)
+  setInterval(() => {
+    const moduleRoot = document.querySelector('remote-modulex-root');
+    if (!moduleRoot) {
+      const container = document.querySelector('[data-mfe="remote-modulex"]');
+      if (container && container.children.length > 0) {
+        console.warn('[Remote Module X] Found orphaned overlays, cleaning up...');
+        cleanupOverlays();
+      }
+    }
+  }, 2000);
 })();
 
 
