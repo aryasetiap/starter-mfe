@@ -1,36 +1,26 @@
 const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
+const naming = require('./remote-naming');
 
 module.exports = withNativeFederation({
-
-  name: 'remoteModuleX',
+  name: naming.kebab,
 
   exposes: {
-    './web-components': './src/bootstrap.ts'
+    './WebComponent': './src/app/core/remote-entry/remote-entry.element.ts',
   },
 
   shared: {
-    ...shareAll({ singleton: true, strictVersion: false, requiredVersion: false })
+    ...shareAll({ singleton: false, strictVersion: false, requiredVersion: 'auto' }),
   },
 
   skip: [
+    '@softarc/native-federation-node',
     'rxjs/ajax',
     'rxjs/fetch',
     'rxjs/testing',
     'rxjs/webSocket',
-    // Add further packages you don't need at runtime
-
-    // Skip keu-design-system to use direct file imports
-    'keu-design-system',
-    
-    // Skip ng-zorro-antd to avoid federation issues with large library
-    'ng-zorro-antd',
-    '@ant-design/icons-angular',
-    '@angular/cdk',
   ],
 
   features: {
-    // For more performance and avoiding
-    ignoreUnusedDeps: true
-  }
-  
+    ignoreUnusedDeps: true,
+  },
 });

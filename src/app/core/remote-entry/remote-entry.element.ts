@@ -1,0 +1,89 @@
+import { createCustomElement } from '@angular/elements';
+import { createApplication } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { LocationStrategy } from '@angular/common';
+import { RemoteEntryComponent } from './remote-entry.component';
+import { SilentLocationStrategy } from './silent-location-strategy';
+import { routes } from '../../app.routes';
+import { appConfig } from '../../app.config';
+
+/**
+ * Each remote uses a UNIQUE element name and define function
+ * to avoid collisions when multiple remotes are loaded in the same shell.
+ *
+ * Convention derived from remoteName in remote.config.json:
+ *   remoteStarter → remote-starter-element / defineRemoteStarterElement
+ *
+ * When cloning starter.mfe to create a new remote:
+ *   1. Change remoteName in remote.config.json (e.g., remoteNewFeature)
+ *   2. Update ELEMENT_NAME to match (e.g., 'remote-new-feature-element')
+ *   3. Update function name to match (e.g., defineRemoteNewFeatureElement)
+ *   4. Update component selector in remote-entry.component.ts
+ *   5. Update style data-mfe attribute below
+ *   6. Update export in index.ts
+ */
+
+const ELEMENT_NAME = 'remote-starter-element';
+
+let initialized = false;
+
+/**
+ * Resolves the base URL for remote assets.
+ * Uses the current script's origin or falls back to the remoteEntry location.
+ */
+function getRemoteBaseUrl(): string {
+  // Try to detect from existing federation meta
+  const remoteEntry = document.querySelector('script[src*="remoteEntry"]') as HTMLScriptElement;
+  if (remoteEntry?.src) {
+    return new URL('./', remoteEntry.src).href;
+  }
+  // Fallback: derive from current document scripts or known origin
+  try {
+    const meta = (globalThis as any).__federation_shared__;
+    if (meta) {
+      return new URL('./', import.meta.url).href;
+    }
+  } catch { /* ignore */ }
+  return import.meta.url ? new URL('./', import.meta.url).href : '/';
+}
+
+export async function defineRemoteStarterElement() {
+  if (initialized || customElements.get(ELEMENT_NAME)) {
+    return;
+  }
+
+  // Inject remote styles dynamically using resolved base URL
+  if (!document.querySelector('link[data-mfe="starter-styles"]')) {
+    const baseUrl = getRemoteBaseUrl();
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `${baseUrl}styles.css`;
+    link.setAttribute('data-mfe', 'starter-styles');
+    document.head.appendChild(link);
+  }
+
+  // Detect base path from the shell's URL (e.g. /dashboard, /iam, /starter)
+  const segments = window.location.pathname.split('/').filter(Boolean);
+  const basePath = '/' + (segments[0] || '');
+
+  // Detect initial sub-path (e.g. /starter/overview → /overview)
+  const subPath = '/' + segments.slice(1).join('/') || '/';
+
+  // Configure SilentLocationStrategy so remote router doesn't touch browser URL
+  SilentLocationStrategy.basePath = basePath;
+  SilentLocationStrategy.initialPath = subPath;
+
+  const app = await createApplication({
+    providers: [
+      ...appConfig.providers,
+      provideRouter(routes),
+      { provide: LocationStrategy, useClass: SilentLocationStrategy },
+    ],
+  });
+  const element = createCustomElement(RemoteEntryComponent, {
+    injector: app.injector,
+  });
+
+  customElements.define(ELEMENT_NAME, element);
+  initialized = true;
+}

@@ -1,0 +1,32 @@
+.page {
+  padding: 2rem;
+  font-family: system-ui, sans-serif;
+}
+
+h2 {
+  color: #1976d2;
+  margin-bottom: 0.5rem;
+}
+
+.route-hint {
+  color: #999;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.info-list {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.5rem 1rem;
+}
+
+dt {
+  font-weight: 600;
+  color: #555;
+}
+
+dd {
+  margin: 0;
+  color: #333;
+}

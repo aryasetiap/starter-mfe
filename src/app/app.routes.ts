@@ -1,27 +1,30 @@
 import { Routes } from '@angular/router';
 
+/**
+ * Remote routes — FLAT, not wrapped in RemoteEntryComponent.
+ *
+ * RemoteEntryComponent is already the custom element created by
+ * defineRemoteEntryElement(). Its template contains <router-outlet>,
+ * so these routes render INSIDE it. No need to load it again via routing.
+ */
 export const routes: Routes = [
   {
-    path: 'mod-x',
-    children: [
-      {
-        path: '',
-        redirectTo: 'setup-guide',
-        pathMatch: 'full'
-      },
-      {
-        path: 'setup-guide',
-        loadComponent: () => import('./features/setup-guide/setup-guide.component').then(m => m.SetupGuideComponent)
-      },
-      {
-        path: 'usage-guide',
-        loadComponent: () => import('./features/usage-guide-permission/usage-guide-permission.component').then(m => m.UsageGuidePermissionComponent)
-      }
-    ]
+    path: '',
+    redirectTo: 'overview',
+    pathMatch: 'full',
   },
   {
-    path: '',
-    redirectTo: 'mod-x',
-    pathMatch: 'full'
-  }
+    path: 'overview',
+    loadComponent: () =>
+      import('./features/sample-overview/sample-overview.component').then(
+        m => m.SampleOverviewComponent,
+      ),
+  },
+  {
+    path: 'about',
+    loadComponent: () =>
+      import('./features/sample-about/sample-about.component').then(
+        m => m.SampleAboutComponent,
+      ),
+  },
 ];

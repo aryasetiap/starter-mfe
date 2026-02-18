@@ -1,0 +1,42 @@
+.page {
+  padding: 2rem;
+  font-family: system-ui, sans-serif;
+}
+
+h2 {
+  color: #1976d2;
+  margin-bottom: 0.5rem;
+}
+
+.route-hint {
+  color: #999;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.stat-card {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.stat-card h3 {
+  margin: 0 0 0.5rem;
+  color: #555;
+  font-size: 0.875rem;
+}
+
+.value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1976d2;
+  margin: 0;
+}
