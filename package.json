@@ -6,6 +6,8 @@
     "setup": "node generate-angular-json.js && pnpm install",
     "start": "ng serve",
     "build": "ng build",
+    "build:dev": "ng build --configuration development",
+    "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "naming": "node -e \"console.table(require('./remote-naming'))\""

@@ -1,30 +1,10 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NzCardModule } from 'ng-zorro-antd/card';
-import { NzTypographyModule } from 'ng-zorro-antd/typography';
-import { NzDividerModule } from 'ng-zorro-antd/divider';
-import { NzAlertModule } from 'ng-zorro-antd/alert';
-import { NzTagModule } from 'ng-zorro-antd/tag';
-import { NzStepsModule } from 'ng-zorro-antd/steps';
-import { NzTableModule } from 'ng-zorro-antd/table';
-import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzAnchorModule } from 'ng-zorro-antd/anchor';
 
 @Component({
   selector: 'app-usage-guide-permission',
   standalone: true,
-  imports: [
-    CommonModule,
-    NzCardModule,
-    NzTypographyModule,
-    NzDividerModule,
-    NzAlertModule,
-    NzTagModule,
-    NzStepsModule,
-    NzTableModule,
-    NzIconModule,
-    NzAnchorModule,
-  ],
+  imports: [CommonModule],
   templateUrl: './usage-guide-permission.component.html',
   styleUrls: ['./usage-guide-permission.component.scss']
 })
@@ -183,4 +163,11 @@ export class MyFeatureComponent { }`;
     { file: 'permission.guard.ts', description: 'Route guard factory function', usage: 'permissionGuard(\'perm\')' },
     { file: 'index.ts', description: 'Barrel export for clean imports', usage: 'import { ... } from \'../core/permissions\'' },
   ];
+
+  scrollToSection(sectionId: string): void {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 }
