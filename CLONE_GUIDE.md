@@ -180,13 +180,91 @@ routerLink="/users"  // ✅ Relatif path
 
 ---
 
+## 🔐 Permission System
+
+Permission system sudah tersedia di `src/app/core/permissions/`. Tidak perlu install library tambahan.
+
+### Services & Directives
+
+| Tool | Usage | Keterangan |
+|---|---|---|
+| `PermissionService` | `inject(PermissionService)` | Check permission programmatically |
+| `*hasPermission` | `*hasPermission="'my:perm'"` | Show/hide element (single) |
+| `*hasAnyPermission` | `*hasAnyPermission="['p1','p2']"` | Show/hide element (OR logic) |
+| `hasPermission` pipe | `'my:perm' \| hasPermission` | Boolean pipe di template |
+| `permissionGuard` | `canActivate: [permissionGuard('my:perm')]` | Route guard |
+
+### Cara Pakai di Component
+
+```typescript
+// 1. Import directive/pipe di component imports
+imports: [HasPermissionDirective, HasAnyPermissionDirective, HasPermissionPipe]
+
+// 2. Inject service untuk pengecekan programmatic
+private readonly perms = inject(PermissionService);
+canDelete = computed(() => this.perms.hasPermission('my-feature:delete'));
+```
+
+```html
+<!-- 3. Gunakan di template -->
+<button *hasPermission="'my-feature:create'">Create</button>
+
+<button *hasAnyPermission="['my-feature:edit', 'my-feature:create']">
+  Edit or Create
+</button>
+
+<!-- Dengan else template -->
+<div *hasPermission="'my-feature:view'; else noAccess">
+  Konten terlindungi
+</div>
+<ng-template #noAccess>
+  <span>Tidak ada akses</span>
+</ng-template>
+
+<!-- Pipe -->
+<button [disabled]="!('my-feature:delete' | hasPermission)">Delete</button>
+```
+
+### Route Guard
+
+```typescript
+// app.routes.ts
+{
+  path: 'admin',
+  component: AdminComponent,
+  canActivate: [permissionGuard('my-feature:admin')],
+}
+
+// Multiple permissions (OR logic)
+{
+  path: 'manage',
+  component: ManageComponent,
+  canActivate: [permissionGuard(['my-feature:edit', 'my-feature:admin'])],
+}
+```
+
+### Konvensi Penamaan Permission
+
+```
+{app-key}:{resource}:{action}
+my-app:users:view
+my-app:users:create
+my-app:users:edit
+my-app:users:delete
+```
+
+Permissions di-load otomatis dari `localStorage.authzData.permissions` saat service di-init.
+
+---
+
 ## 🎯 Next Steps
 
 1. **Edit routes** di `src/app/app.routes.ts`
 2. **Buat features** di `src/app/features/`
 3. **Add navigation** dengan path RELATIF: `routerLink="/my-page"`
-4. **Test** di standalone & shell
-5. **Deploy!** 🚀
+4. **Terapkan permission** ke komponen dan route
+5. **Test** di standalone & shell
+6. **Deploy!** 🚀
 
 ---
 
