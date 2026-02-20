@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HasAnyPermissionDirective, HasPermissionDirective } from "../../core/permissions";
 
 @Component({
   selector: 'app-usage-guide-permission',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, HasAnyPermissionDirective, HasPermissionDirective],
   templateUrl: './usage-guide-permission.component.html',
   styleUrls: ['./usage-guide-permission.component.scss']
 })

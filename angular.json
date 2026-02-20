@@ -55,6 +55,7 @@
               "src/styles.css"
             ],
             "polyfills": [
+              "src/polyfills.ts",
               "zone.js",
               "es-module-shims"
             ]

@@ -1,10 +1,8 @@
 import { createCustomElement } from '@angular/elements';
 import { createApplication } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
 import { LocationStrategy } from '@angular/common';
 import { RemoteEntryComponent } from './remote-entry.component';
 import { SilentLocationStrategy } from './silent-location-strategy';
-import { routes } from '../../app.routes';
 import { appConfig } from '../../app.config';
 
 /**
@@ -52,6 +50,13 @@ export async function defineRemoteStarterElement() {
     return;
   }
 
+  // Must be set before createApplication() triggers Angular service instantiation.
+  // When loaded via Native Federation in the shell, the remote's polyfills bundle
+  // is NOT executed — only the module chunks are imported. Any Angular code that
+  // references ngDevMode (e.g. signal() in class field initializers) will throw
+  // "ReferenceError: ngDevMode is not defined" unless we guard it here.
+  (globalThis as any)['ngDevMode'] = (globalThis as any)['ngDevMode'] ?? false;
+
   // Inject remote styles dynamically using resolved base URL
   if (!document.querySelector('link[data-mfe="starter-styles"]')) {
     const baseUrl = getRemoteBaseUrl();
@@ -76,7 +81,6 @@ export async function defineRemoteStarterElement() {
   const app = await createApplication({
     providers: [
       ...appConfig.providers,
-      provideRouter(routes),
       { provide: LocationStrategy, useClass: SilentLocationStrategy },
     ],
   });

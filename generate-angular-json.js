@@ -52,7 +52,7 @@ const angularJson = {
             "tsConfig": "tsconfig.app.json",
             "assets": [{ "glob": "**/*", "input": "public" }],
             "styles": ["src/styles.css"],
-            "polyfills": ["zone.js", "es-module-shims"]
+            "polyfills": ["src/polyfills.ts", "zone.js", "es-module-shims"]
           },
           "configurations": {
             "production": {
