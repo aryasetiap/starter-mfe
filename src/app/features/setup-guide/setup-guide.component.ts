@@ -88,8 +88,9 @@ kill -9 $(lsof -ti:4205)  # kill if needed`;
     'pnpm start running tanpa error',
     'Browser Console tidak ada error NG0912 (component collision)',
     'Browser Console tidak ada error NG04002 (route not found)',
-    'Remote bisa diakses standalone: http://localhost:4205',
-    'Remote bisa dimuat di shell: http://localhost:4200/my-feature',
+    'remoteEntry.json dapat diakses: curl http://localhost:4205/remoteEntry.json',
+    'remoteEntry.json berisi field "exposes" (bukan 404)',
+    'Remote berhasil dimuat di shell: http://localhost:4200/my-feature',
     'Navigation internal berfungsi (klik link dalam remote)',
     'Browser URL sync dengan navigation',
   ];

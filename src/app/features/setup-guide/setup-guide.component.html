@@ -135,8 +135,14 @@
         <div class="card-body">
           <p>Generate <code>angular.json</code> dari <code>remote.config.json</code>, lalu jalankan dev server:</p>
           <pre><code [textContent]="setupRunCode"></code></pre>
+          <div class="alert alert-info">
+            Dev server berjalan di <code>http://localhost:4205</code>.
+            Yang perlu diverifikasi bukan tampilan UI standalone, melainkan bahwa
+            <code>remoteEntry.json</code> dapat diakses oleh shell:
+          </div>
+          <pre><code>curl http://localhost:4205/remoteEntry.json</code></pre>
           <div class="alert alert-success">
-            ✅ Buka <code>http://localhost:4205</code> — remote harus tampil standalone tanpa shell.
+            ✅ Jika response berisi JSON dengan <code>exposes</code>, remote siap dimuat oleh shell.
           </div>
         </div>
       </section>

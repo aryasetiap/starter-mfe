@@ -8,6 +8,12 @@
     </div>
   </div>
 
+  <div>
+    <button>
+      Create Item
+    </button>
+  </div>
+
   <div class="content-layout">
     <div class="sidebar">
       <nav class="toc">
@@ -36,7 +42,8 @@
             <div class="alert alert-info">
               <strong>Lightweight permission module built-in di setiap MFE starter</strong>
               <p style="margin-top: 8px; margin-bottom: 0;">
-                Module ini menyediakan <strong>directives</strong>, <strong>pipes</strong>, <strong>route guard</strong>,
+                Module ini menyediakan <strong>directives</strong>, <strong>pipes</strong>, <strong>route
+                  guard</strong>,
                 dan <strong>service</strong> untuk mengontrol akses UI berdasarkan permission user.
                 Terinspirasi dari <code>ngx-permissions</code>, tapi native Angular 20+ dengan signals.
               </p>
@@ -155,7 +162,8 @@
             <pre class="code-block"><code [textContent]="usageDirectiveSingleCode"></code></pre>
             <div class="alert alert-info">
               <strong>Else Template:</strong>
-              Gunakan syntax: <code>*hasPermission="'perm'; else templateRef"</code> untuk menampilkan fallback UI saat tidak punya akses.
+              Gunakan syntax: <code>*hasPermission="'perm'; else templateRef"</code> untuk menampilkan fallback UI saat
+              tidak punya akses.
             </div>
           </div>
         </div>
@@ -167,7 +175,8 @@
         <div class="card">
           <div class="card-header"><span class="badge badge-cyan">Directive</span> *hasAnyPermission</div>
           <div class="card-body">
-            <p>Structural directive untuk show/hide jika user punya <strong>salah satu</strong> dari permission (OR logic):</p>
+            <p>Structural directive untuk show/hide jika user punya <strong>salah satu</strong> dari permission (OR
+              logic):</p>
             <pre class="code-block"><code [textContent]="usageDirectiveAnyCode"></code></pre>
           </div>
         </div>
@@ -177,13 +186,15 @@
 
       <section id="usage-pipe">
         <div class="card">
-          <div class="card-header"><span class="badge badge-green">Pipe</span> hasPermission &amp; hasAnyPermission</div>
+          <div class="card-header"><span class="badge badge-green">Pipe</span> hasPermission &amp; hasAnyPermission
+          </div>
           <div class="card-body">
             <p>Pipes untuk digunakan di template binding (property binding, *ngIf, dsb.):</p>
             <pre class="code-block"><code [textContent]="usagePipeCode"></code></pre>
             <div class="alert alert-warning">
               <strong>⚠ Impure Pipe</strong>
-              Kedua pipe ini impure (pure: false), sehingga otomatis re-evaluate saat permissions berubah. Cocok untuk reactive UI, tapi hindari penggunaan berlebihan di template yang sangat besar.
+              Kedua pipe ini impure (pure: false), sehingga otomatis re-evaluate saat permissions berubah. Cocok untuk
+              reactive UI, tapi hindari penggunaan berlebihan di template yang sangat besar.
             </div>
           </div>
         </div>
@@ -232,7 +243,8 @@
             <pre class="code-block"><code [textContent]="usageStorageCode"></code></pre>
             <div class="alert alert-info">
               <strong>Auto-Load:</strong>
-              PermissionService otomatis memanggil loadFromStorage() di constructor. Jika localStorage sudah terisi saat MFE load, permissions langsung tersedia.
+              PermissionService otomatis memanggil loadFromStorage() di constructor. Jika localStorage sudah terisi saat
+              MFE load, permissions langsung tersedia.
             </div>
             <hr class="divider">
             <h4>🏗 Architecture Flow</h4>
@@ -278,9 +290,12 @@
             <div class="naming-rules" style="margin-top: 16px;">
               <h3>Format: <code>[module]:[resource]:[action]</code></h3>
               <ul>
-                <li><span class="badge badge-blue">module</span> Nama module (e.g., <code>iam</code>, <code>dashboard</code>, <code>moduley</code>)</li>
-                <li><span class="badge badge-green">resource</span> Entitas/resource (e.g., <code>users</code>, <code>roles</code>, <code>widgets</code>)</li>
-                <li><span class="badge badge-orange">action</span> Aksi (e.g., <code>view</code>, <code>create</code>, <code>update</code>, <code>delete</code>, <code>manage</code>)</li>
+                <li><span class="badge badge-blue">module</span> Nama module (e.g., <code>iam</code>,
+                  <code>dashboard</code>, <code>moduley</code>)</li>
+                <li><span class="badge badge-green">resource</span> Entitas/resource (e.g., <code>users</code>,
+                  <code>roles</code>, <code>widgets</code>)</li>
+                <li><span class="badge badge-orange">action</span> Aksi (e.g., <code>view</code>, <code>create</code>,
+                  <code>update</code>, <code>delete</code>, <code>manage</code>)</li>
               </ul>
               <div class="example-box">
                 <h4>Contoh Permission Strings:</h4>
@@ -296,7 +311,8 @@
             </div>
             <div class="alert alert-info" style="margin-top: 16px;">
               <strong>Permission strings di-define di database IAM (tabel frontend_modules.permissions)</strong>
-              <p style="margin: 4px 0 0;">Admin mendaftarkan permission di IAM API, lalu assign ke roles. User yang punya role tersebut akan mendapat permission saat fetch menu tree.</p>
+              <p style="margin: 4px 0 0;">Admin mendaftarkan permission di IAM API, lalu assign ke roles. User yang
+                punya role tersebut akan mendapat permission saat fetch menu tree.</p>
             </div>
           </div>
         </div>

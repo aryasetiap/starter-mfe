@@ -54,13 +54,13 @@ export class MyComponent {
 }`;
 
   usageDirectiveSingleCode = `<!-- Show button only if user has permission -->
-<button *hasPermission="'moduley:items:create'" nz-button nzType="primary">
-  <span nz-icon nzType="plus"></span> Create Item
+<button *hasPermission="'moduley:items:create'" class="btn btn-primary">
+  + Create Item
 </button>
 
 <!-- With else template for fallback UI -->
 <div *hasPermission="'moduley:items:edit'; else readOnly">
-  <input nz-input [(ngModel)]="itemName" />
+  <input [(ngModel)]="itemName" />
 </div>
 <ng-template #readOnly>
   <span>{{ itemName }}</span>
@@ -68,27 +68,26 @@ export class MyComponent {
 
   usageDirectiveAnyCode = `<!-- Show if user has ANY of these permissions (OR logic) -->
 <div *hasAnyPermission="['moduley:items:update', 'moduley:items:delete']">
-  <button nz-button nzType="default">Edit</button>
-  <button nz-button nzDanger>Delete</button>
+  <button class="btn">Edit</button>
+  <button class="btn btn-danger">Delete</button>
 </div>
 
 <!-- With else template -->
-<nz-card *hasAnyPermission="['moduley:admin:view', 'moduley:superadmin:view']; else noAdmin">
+<div class="card" *hasAnyPermission="['moduley:admin:view', 'moduley:superadmin:view']; else noAdmin">
   <h3>Admin Panel</h3>
-</nz-card>
+</div>
 <ng-template #noAdmin>
-  <nz-result nzStatus="403" nzTitle="No Admin Access"></nz-result>
+  <div class="alert alert-error">Access Denied (403) — No Admin Access</div>
 </ng-template>`;
 
   usagePipeCode = `<!-- Disable button if no permission (using pipe) -->
-<button nz-button
-  [disabled]="!('moduley:items:create' | hasPermission)">
+<button [disabled]="!('moduley:items:create' | hasPermission)">
   Create Item
 </button>
 
 <!-- Use with *ngIf -->
 <button *ngIf="'moduley:items:delete' | hasPermission"
-  nz-button nzDanger>
+  class="btn btn-danger">
   Delete
 </button>
 
@@ -134,7 +133,7 @@ export const routes: Routes = [
     HasAnyPermissionPipe,
   ],
   template: \`
-    <button *hasPermission="'moduley:items:create'" nz-button>
+    <button *hasPermission="'moduley:items:create'" class="btn">
       Create
     </button>
   \`,
