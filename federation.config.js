@@ -1,4 +1,4 @@
-const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
+const { withNativeFederation } = require('@angular-architects/native-federation/config');
 const naming = require('./remote-naming');
 
 module.exports = withNativeFederation({
@@ -8,8 +8,10 @@ module.exports = withNativeFederation({
     './WebComponent': './src/app/core/remote-entry/remote-entry.element.ts',
   },
 
+  // Remote is self-contained (bundles its own Angular/ng-zorro/rxjs).
+  // Only share zone.js to avoid double-patching browser globals.
   shared: {
-    ...shareAll({ singleton: false, strictVersion: false, requiredVersion: 'auto' }),
+    'zone.js': { singleton: true, strictVersion: false, requiredVersion: 'auto' },
   },
 
   skip: [
