@@ -20,8 +20,8 @@ RUN pnpm config set network-timeout 300000 && \
     pnpm config set fetch-retry-maxtimeout 120000
 
 # Install dependencies
-RUN pnpm install --no-frozen-lockfile || \
-    pnpm install
+RUN CI=true pnpm install --no-frozen-lockfile || \
+    CI=true pnpm install
 
 # Copy project files
 COPY . .

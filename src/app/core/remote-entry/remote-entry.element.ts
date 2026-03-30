@@ -57,14 +57,24 @@ export async function defineRemoteStarterElement() {
   // "ReferenceError: ngDevMode is not defined" unless we guard it here.
   (globalThis as any)['ngDevMode'] = (globalThis as any)['ngDevMode'] ?? false;
 
-  // Inject remote styles dynamically using resolved base URL
-  if (!document.querySelector('link[data-mfe="starter-styles"]')) {
+  // Inject remote styles inline to comply with CSP.
+  // style-src blocks cross-origin <link> elements but permits 'unsafe-inline' <style> tags.
+  // fetch() is allowed because connect-src includes http://localhost:*.
+  if (!document.querySelector('style[data-mfe="starter-styles"]')) {
     const baseUrl = getRemoteBaseUrl();
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = `${baseUrl}styles.css`;
-    link.setAttribute('data-mfe', 'starter-styles');
-    document.head.appendChild(link);
+    try {
+      const cssUrl = new URL('styles.css', baseUrl).href;
+      const resp = await fetch(cssUrl);
+      if (resp.ok) {
+        const css = await resp.text();
+        const style = document.createElement('style');
+        style.setAttribute('data-mfe', 'starter-styles');
+        style.textContent = css;
+        document.head.appendChild(style);
+      }
+    } catch {
+      console.warn('[Starter Remote] Could not load remote styles');
+    }
   }
 
   // Detect base path from the shell's URL (e.g. /dashboard, /iam, /starter)
