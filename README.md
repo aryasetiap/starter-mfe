@@ -10,6 +10,111 @@ Template untuk membuat remote microfrontend baru yang kompatibel dengan shell **
 - ✅ **Auto-detection** - Remote name dan routing path terdeteksi otomatis
 - ✅ **Zero config** - Hanya edit `remote.config.json` dan `package.json`
 - ✅ **Auth interceptor** - Automatic token injection & returnUrl support pada token expiration
+- ✅ **Component Library Demo** - Demo 32+ komponen UI dari danarakca-design-system
+
+---
+
+## 🎨 Component Library Demo
+
+Template ini sudah include **demo page lengkap** untuk explore semua komponen UI dari `danarakca-design-system`.
+
+### Akses Demo
+
+Jalankan project dan buka:
+```
+http://localhost:4203/component-library-demo
+```
+
+### Komponen yang Tersedia (32 Komponen)
+
+Demo page menampilkan **live examples** dari:
+
+**Form Controls:**
+- Button (14 variants: primary, danger, success, outline, tinted, ghost, dll)
+- Input, Textarea
+- Checkbox, Radio, Toggle Switch
+- Select Dropdown, Autocomplete, Tree Select
+- Date Picker, Rich Text Editor (CKEditor)
+- Slider, Rating
+
+**Data Display:**
+- Table (sortable, striped, hoverable)
+- Badge, Chip, Avatar, Avatar Group
+- Progress Bar, Progress Circle
+- Divider, Icon
+
+**Navigation:**
+- Breadcrumb, Tabs, Pagination
+- Link, Button Group, Dropdown
+
+**Feedback:**
+- Alert (success, danger, warning, info)
+- Modal/Dialog, Tooltip
+
+### Cara Menggunakan Komponen
+
+1. **Install package** (sudah terinstall di template):
+   ```bash
+   pnpm install danarakca-design-system
+   ```
+
+2. **Import di component**:
+   ```typescript
+   import { KeuButtonComponent, KeuInputComponent } from 'danarakca-design-system';
+   
+   @Component({
+     standalone: true,
+     imports: [KeuButtonComponent, KeuInputComponent],
+     template: `
+       <keu-input [(ngModel)]="value" label="Username"></keu-input>
+       <keu-button variant="primary" (clicked)="onSubmit()">Submit</keu-button>
+     `
+   })
+   export class MyComponent {
+     value = '';
+     onSubmit() { console.log(this.value); }
+   }
+   ```
+
+3. **Import theme SCSS** (sudah di-setup di `styles.scss`):
+   ```scss
+   @use 'danarakca-design-system/src/lib/keu-ui.theme';
+   ```
+
+### Dokumentasi Lengkap
+
+- **Live Demo**: [https://danarakca-design-system.pages.dev/](https://danarakca-design-system.pages.dev/)
+- **NPM Package**: [https://www.npmjs.com/package/danarakca-design-system](https://www.npmjs.com/package/danarakca-design-system)
+- **Local Demo**: `/component-library-demo` (di dalam template ini)
+
+**Tip:** Explore demo page untuk lihat semua props, events, dan contoh kode setiap komponen!
+
+---
+
+## 🚀 Quick Start
+
+Untuk langsung test template ini:
+
+```bash
+# Clone/navigate ke folder
+cd starter.mfe
+
+# Install dependencies & generate config
+pnpm setup
+
+# Start dev server
+pnpm start
+```
+
+Template akan berjalan di **http://localhost:4203** dengan routes:
+- `/` - Default overview page
+- `/setup-guide` - Setup guide interaktif
+- `/usage-guide-permission` - Demo permission system
+- `/component-library-demo` - Demo 32+ UI components
+
+**Explore demo pages** untuk lihat semua fitur yang tersedia!
+
+---
 
 ## Cara Membuat Remote Baru
 
@@ -205,6 +310,123 @@ Jika remote Anda **tidak melakukan HTTP requests** (hanya static pages), interce
 
 ---
 
+## 🔐 Permission System
+
+Template ini sudah include **permission directives, pipes, guards, dan service** untuk frontend authorization.
+
+### Fitur Permission
+
+- ✅ **Directives** - `*hasPermission` dan `*hasAnyPermission` untuk show/hide elements
+- ✅ **Pipe** - `hasPermission` pipe untuk conditional rendering
+- ✅ **Route Guard** - `permissionGuard()` untuk protect routes
+- ✅ **Service** - `PermissionService` untuk programmatic checks
+
+### Cara Menggunakan
+
+#### 1. Show/Hide Element dengan Directive
+
+```typescript
+import { HasPermissionDirective, HasAnyPermissionDirective } from './core/permissions';
+
+@Component({
+  imports: [HasPermissionDirective, HasAnyPermissionDirective],
+  template: `
+    <!-- Single permission -->
+    <button *hasPermission="'my-app:users:create'">Create User</button>
+    
+    <!-- Multiple permissions (OR logic) -->
+    <button *hasAnyPermission="['my-app:users:edit', 'my-app:users:admin']">Edit</button>
+    
+    <!-- With else template -->
+    <div *hasPermission="'my-app:view'; else noAccess">
+      Protected content
+    </div>
+    <ng-template #noAccess>
+      <span>You don't have access</span>
+    </ng-template>
+  `
+})
+```
+
+#### 2. Conditional dengan Pipe
+
+```typescript
+import { HasPermissionPipe } from './core/permissions';
+
+@Component({
+  imports: [HasPermissionPipe],
+  template: `
+    <button [disabled]="!('my-app:delete' | hasPermission)">Delete</button>
+  `
+})
+```
+
+#### 3. Protect Routes dengan Guard
+
+```typescript
+import { permissionGuard } from './core/permissions/permission.guard';
+
+export const routes: Routes = [
+  {
+    path: 'admin',
+    component: AdminComponent,
+    canActivate: [permissionGuard('my-app:admin')]
+  },
+  {
+    path: 'manage',
+    component: ManageComponent,
+    canActivate: [permissionGuard(['my-app:edit', 'my-app:admin'])]  // OR logic
+  }
+];
+```
+
+#### 4. Programmatic Check dengan Service
+
+```typescript
+import { PermissionService } from './core/permissions';
+
+export class MyComponent {
+  private perms = inject(PermissionService);
+  
+  canEdit = computed(() => this.perms.hasPermission('my-app:users:edit'));
+  canDelete = computed(() => this.perms.hasPermission('my-app:users:delete'));
+  
+  isAdmin = computed(() => 
+    this.perms.hasAnyPermission(['my-app:admin', 'my-app:superadmin'])
+  );
+}
+```
+
+### Data Source
+
+Permissions dibaca dari `localStorage.authzData.permissions` yang dikelola oleh shell:
+
+```json
+{
+  "accessToken": "...",
+  "permissions": [
+    "my-app:users:view",
+    "my-app:users:create",
+    "my-app:users:edit"
+  ]
+}
+```
+
+### Permission Naming Convention
+
+Format: `{app-key}:{resource}:{action}`
+
+Contoh:
+- `iam:users:view`
+- `iam:users:create`
+- `dashboard:reports:export`
+
+### Live Demo
+
+Lihat contoh lengkap di `/usage-guide-permission` route.
+
+---
+
 ## �🗂️ Struktur Project
 
 ```
@@ -221,11 +443,21 @@ nama-remote-baru/
         ├── app.config.ts       ← ✏️ Edit: Add providers jika perlu
         ├── app.routes.ts       ← ✏️ Edit: Define routes (FLAT)
         ├── features/           ← ✏️ Buat fitur/halaman baru
+        │   ├── component-library-demo/  ← 🎨 Demo UI components (32+ komponen)
+        │   ├── setup-guide/             ← 📖 Panduan setup remote
+        │   ├── usage-guide-permission/  ← 🔐 Contoh permission directives
         │   ├── sample-overview/
         │   └── sample-about/
         └── core/
             ├── interceptors/
             │   └── auth.interceptor.ts          ← 🔐 HTTP interceptor (sudah siap pakai)
+            ├── permissions/
+            │   ├── has-permission.directive.ts  ← 🔐 *hasPermission directive
+            │   ├── has-any-permission.directive.ts  ← 🔐 *hasAnyPermission directive
+            │   ├── permission.pipe.ts           ← 🔐 hasPermission pipe
+            │   ├── permission.guard.ts          ← 🔐 Route guard
+            │   ├── permission.service.ts        ← 🔐 Permission service
+            │   └── index.ts
             └── remote-entry/
                 ├── remote-entry.element.ts      ← ✏️ Edit: Update ELEMENT_NAME & function name
                 ├── remote-entry.component.ts    ← ✏️ Edit: Update selector
@@ -242,10 +474,16 @@ nama-remote-baru/
 - ✏️ `app.routes.ts` - Tambah/edit routes sesuai fitur
 - ✏️ `features/*` - Buat fitur/halaman baru
 
+**Demo Features (Bisa dihapus jika tidak perlu):**
+- 🎨 `features/component-library-demo/` - Demo 32+ UI components
+- 📖 `features/setup-guide/` - Setup guide for remote
+- 🔐 `features/usage-guide-permission/` - Permission usage examples
+
 **File JANGAN diubah (kecuali tahu apa yang dilakukan):**
 - ⛔ `federation.config.js` - Membaca remote.config.json otomatis
 - ⛔ `main.ts` / `bootstrap.ts` - Bootstrap logic
 - ⛔ `core/remote-entry/silent-location-strategy.ts` - Internal routing logic
+- ⛔ `core/permissions/*` - Permission infrastructure
 - ⛔ `generate-angular-json.js` - Build script
 
 ---
@@ -330,12 +568,28 @@ pnpm naming     # Show derived names from remote.config.json
 
 Starter ini sudah include semua yang dibutuhkan untuk MFE:
 
+**Core Infrastructure:**
 1. **SilentLocationStrategy** - Remote router bekerja internal tanpa touch browser URL
 2. **Bi-directional routing sync** - Shell dan remote selalu sinkron
 3. **Auto base path detection** - Path detection dari window.location otomatis
 4. **Event-based communication** - CustomEvent untuk shell↔remote sync
 5. **Flattened route structure** - Routing sederhana tanpa nesting
 6. **TypeScript strict mode** - Type safety maksimal
+
+**Security & Auth:**
+7. **HTTP Auth Interceptor** - Automatic JWT token injection & 401 handling
+8. **Permission System** - Directives, pipes, guards, dan service untuk frontend authorization
+9. **Cross-app auth** - Token management oleh shell, remote read-only
+
+**UI Components:**
+10. **danarakca-design-system** - 32+ pre-built UI components (button, form, table, modal, dll)
+11. **Component Library Demo** - Live interactive demo semua komponen
+12. **Theme SCSS** - Pre-configured design system theme
+
+**Documentation & Examples:**
+13. **Setup Guide** - Interactive panduan setup remote (`/setup-guide`)
+14. **Permission Usage Guide** - Live examples permission directives (`/usage-guide-permission`)
+15. **Component Demo** - Full catalog UI components (`/component-library-demo`)
 
 **Tinggal clone, edit config, dan mulai coding!**
 ---
@@ -360,6 +614,11 @@ Gunakan checklist ini untuk memastikan semua langkah sudah dilakukan:
 - [ ] Edit `app.routes.ts`: Define routes baru
 - [ ] Buat feature components di `features/`
 - [ ] **Pastikan semua navigation path RELATIF** (no prefix!)
+- [ ] (Optional) Hapus demo pages jika tidak perlu:
+  - `features/component-library-demo/`
+  - `features/setup-guide/`
+  - `features/usage-guide-permission/`
+- [ ] (Optional) Update routes di `app.routes.ts` untuk remove demo routes
 
 ### 4. Shell Integration
 - [ ] Tambahkan entry di `apbn.web/public/federation.manifest.json`

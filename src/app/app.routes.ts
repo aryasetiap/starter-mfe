@@ -27,4 +27,11 @@ export const routes: Routes = [
         m => m.UsageGuidePermissionComponent,
       ),
   },
+  {
+    path: 'component-library-demo',
+    loadComponent: () =>
+      import('./features/component-library-demo/component-library-demo.component').then(
+        m => m.ComponentLibraryDemoComponent,
+      ),
+  },
 ];
