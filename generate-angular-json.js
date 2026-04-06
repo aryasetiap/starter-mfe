@@ -52,7 +52,6 @@ const angularJson = {
             "tsConfig": "tsconfig.app.json",
             "assets": [{ "glob": "**/*", "input": "public" }],
             "styles": ["src/styles.css"],
-            "stylePreprocessorOptions": { "includePaths": ["node_modules/@erickharmawan/shared-styles"] },
             "polyfills": ["src/polyfills.ts", "zone.js", "es-module-shims"]
           },
           "configurations": {

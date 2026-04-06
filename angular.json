@@ -52,10 +52,15 @@
               }
             ],
             "styles": [
+<<<<<<< Updated upstream
               "src/styles.scss"
+=======
+              "node_modules/@danarakca/keu-ui/src/lib/keu-ui.theme.scss",
+              "src/styles.css"
+>>>>>>> Stashed changes
             ],
             "stylePreprocessorOptions": {
-              "includePaths": ["node_modules/@erickharmawan/shared-styles"]
+              "includePaths": ["node_modules/@danarakca/keu-ui/src/lib/styles"]
             },
             "polyfills": [
               "src/polyfills.ts",
@@ -73,8 +78,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "12kB",
+                  "maximumError": "20kB"
                 }
               ],
               "outputHashing": "all"

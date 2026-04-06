@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HasAnyPermissionDirective, HasPermissionDirective } from "../../core/permissions";
+import { HasPermissionDirective } from "../../core/permissions";
+import { KeuAlertComponent, KeuChipComponent, KeuDividerComponent, KeuButtonComponent } from '@danarakca/keu-ui';
 
 @Component({
   selector: 'app-usage-guide-permission',
   standalone: true,
-  imports: [CommonModule, HasAnyPermissionDirective, HasPermissionDirective],
+  imports: [CommonModule, HasPermissionDirective, KeuAlertComponent, KeuChipComponent, KeuDividerComponent, KeuButtonComponent],
   templateUrl: './usage-guide-permission.component.html',
   styleUrls: ['./usage-guide-permission.component.scss']
 })

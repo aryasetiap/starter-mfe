@@ -5,8 +5,8 @@
     <div class="header-content">
       <h1>🚀 Setup Guide: Clone Starter MFE</h1>
       <p class="text-secondary">
-        Panduan lengkap untuk membuat MFE baru dari <code>starter.mfe</code>.
-        Ikuti 6 langkah ini secara berurutan.
+        Buat MFE baru dari <code>starter.mfe</code> dengan <strong>satu perintah</strong>,
+        atau ikuti langkah manual di bawah.
       </p>
     </div>
   </div>
@@ -17,153 +17,86 @@
     <nav class="toc">
       <h3>Daftar Isi</h3>
       <ul>
-        <li><a (click)="scrollToSection('step-1')">Step 1 — Clone &amp; Rename</a></li>
-        <li><a (click)="scrollToSection('step-2')">Step 2 — Edit Config Files</a></li>
-        <li><a (click)="scrollToSection('step-3')">Step 3 — Update Unique Names</a></li>
-        <li><a (click)="scrollToSection('step-4')">Step 4 — Naming Cheatsheet</a></li>
-        <li><a (click)="scrollToSection('step-5')">Step 5 — Setup &amp; Run</a></li>
-        <li><a (click)="scrollToSection('step-6')">Step 6 — Register di Shell</a></li>
+        <li><a (click)="scrollToSection('quick-start')"><strong>⚡ Quick Start (1 Command)</strong></a></li>
+        <li><a (click)="scrollToSection('step-6')">Step 1 — Register di IAM DB</a></li>
         <li><a (click)="scrollToSection('checklist')">✅ Verification Checklist</a></li>
         <li><a (click)="scrollToSection('issues')">⚠️ Common Issues</a></li>
         <li><a (click)="scrollToSection('next-steps')">➡️ Next Steps</a></li>
+        <li style="margin-top: 1rem; opacity: 0.6"><a (click)="scrollToSection('manual-steps')">📖 Manual Steps (Referensi)</a></li>
+        <li style="padding-left: 1rem; opacity: 0.6"><a (click)="scrollToSection('step-4')">Naming Cheatsheet</a></li>
       </ul>
     </nav>
 
     <!-- ═══════════ MAIN CONTENT ═══════════ -->
     <main class="main-content">
 
-      <!-- ── Step 1 ── -->
-      <section id="step-1" class="card">
+      <!-- ── Quick Start ── -->
+      <section id="quick-start" class="card">
         <div class="card-header">
-          <span class="badge badge-blue">Step 1</span>
-          <h2>Clone &amp; Rename Folder</h2>
+          <keu-chip variant="success" size="sm">Recommended</keu-chip>
+          <h2>⚡ Quick Start — Satu Perintah</h2>
         </div>
         <div class="card-body">
-          <p>Copy folder <code>starter.mfe</code> ke nama baru sesuai modul Anda.</p>
-          <pre><code [textContent]="cloneCode"></code></pre>
-          <div class="alert alert-info">
-            Pastikan nama folder menggunakan kebab-case, contoh: <code>my-new-remote</code>
-          </div>
+          <p>
+            Script <code>clone.js</code> otomatis mengerjakan semua langkah manual
+            (copy folder, update config, replace unique names, hapus demo features, install deps).
+          </p>
+          <pre><code [textContent]="cloneScriptCode"></code></pre>
+
+          <keu-alert variant="default">
+            <strong>Format:</strong> <code>node clone.js &lt;remoteName&gt; &lt;port&gt;</code><br>
+            <code>remoteName</code> harus camelCase dengan prefix <code>remote</code>, contoh: <code>remoteMyFeature</code>, <code>remoteUserManagement</code>.<br>
+            <code>port</code> harus unik antara 1024–65535.
+          </keu-alert>
+
+          <h3>Output yang diharapkan</h3>
+          <pre><code [textContent]="cloneScriptOutputCode"></code></pre>
+
+          <keu-alert variant="success">
+            Setelah clone selesai, lanjut ke <strong>Step 1 — Register di IAM DB</strong> di bawah
+            agar shell dapat memuat remote baru Anda.
+          </keu-alert>
         </div>
       </section>
 
-      <!-- ── Step 2 ── -->
-      <section id="step-2" class="card">
-        <div class="card-header">
-          <span class="badge badge-blue">Step 2</span>
-          <h2>Edit Config Files</h2>
-        </div>
-        <div class="card-body">
-          <p>Dua file yang perlu di-edit untuk mendefinisikan identitas remote Anda:</p>
-
-          <h3>remote.config.json</h3>
-          <p>File utama yang mengontrol semua penamaan — <strong>satu sumber kebenaran</strong>.</p>
-          <pre><code [textContent]="remoteConfigCode"></code></pre>
-
-          <h3>package.json</h3>
-          <p>Sesuaikan <code>name</code> dengan nama folder.</p>
-          <pre><code [textContent]="packageJsonCode"></code></pre>
-        </div>
-      </section>
-
-      <!-- ── Step 3 ── -->
-      <section id="step-3" class="card">
-        <div class="card-header">
-          <span class="badge badge-red">Step 3 — KRITIS</span>
-          <h2>Update Unique Names</h2>
-        </div>
-        <div class="card-body">
-          <div class="alert alert-error">
-            <strong>⚠️ Wajib!</strong> Tiga file ini harus diupdate agar tidak bentrok dengan remote lain.
-            Error NG0912 &amp; NG04002 hampir selalu disebabkan langkah ini terlewat.
-          </div>
-
-          <h3>File 1: remote-entry.element.ts</h3>
-          <pre><code [textContent]="elementTsCode"></code></pre>
-
-          <h3>File 2: remote-entry.component.ts</h3>
-          <pre><code [textContent]="entryComponentCode"></code></pre>
-
-          <h3>File 3: index.ts</h3>
-          <pre><code [textContent]="entryIndexCode"></code></pre>
-
-          <div class="alert alert-info">
-            <strong>Tip:</strong> Gunakan Find &amp; Replace di editor — ganti semua
-            <code>starter</code> → <code>my-feature</code> dan
-            <code>Starter</code> → <code>MyFeature</code> di ketiga file tersebut.
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Step 4 ── -->
-      <section id="step-4" class="card">
-        <div class="card-header">
-          <span class="badge badge-blue">Step 4</span>
-          <h2>Naming Pattern Cheatsheet</h2>
-        </div>
-        <div class="card-body">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Yang Diganti</th>
-                <th>Format</th>
-                <th>Contoh Hasil</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let row of namingTable">
-                <td><code>{{ row.what }}</code></td>
-                <td>{{ row.pattern }}</td>
-                <td><code>{{ row.example }}</code></td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="alert alert-info" style="margin-top:1rem">
-            <strong>Cara cepat:</strong> Di VS Code, buka setiap file → Cmd+H →
-            ganti <code>starter</code> → nama fitur Anda (lowercase), dan
-            <code>Starter</code> → nama fitur Anda (PascalCase).
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Step 5 ── -->
-      <section id="step-5" class="card">
-        <div class="card-header">
-          <span class="badge badge-blue">Step 5</span>
-          <h2>Setup &amp; Run</h2>
-        </div>
-        <div class="card-body">
-          <p>Generate <code>angular.json</code> dari <code>remote.config.json</code>, lalu jalankan dev server:</p>
-          <pre><code [textContent]="setupRunCode"></code></pre>
-          <div class="alert alert-info">
-            Dev server berjalan di <code>http://localhost:4205</code>.
-            Yang perlu diverifikasi bukan tampilan UI standalone, melainkan bahwa
-            <code>remoteEntry.json</code> dapat diakses oleh shell:
-          </div>
-          <pre><code>curl http://localhost:4205/remoteEntry.json</code></pre>
-          <div class="alert alert-success">
-            ✅ Jika response berisi JSON dengan <code>exposes</code>, remote siap dimuat oleh shell.
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Step 6 ── -->
+      <!-- ── Step 6 (now Step 1 — IAM DB) ── -->
       <section id="step-6" class="card">
         <div class="card-header">
-          <span class="badge badge-blue">Step 6</span>
-          <h2>Register di Shell</h2>
+          <keu-chip variant="danger" size="sm">Step 1 — KRITIS</keu-chip>
+          <h2>Register di IAM Database</h2>
         </div>
         <div class="card-body">
-          <p>Tambahkan remote baru ke federation manifest di <code>apbn.web</code>:</p>
-          <pre><code [textContent]="manifestCode"></code></pre>
-          <div class="alert alert-warning">
-            Setelah mengedit manifest, lakukan hard refresh di shell:
+          <keu-alert variant="warning">
+            <strong>⚠️ Penting!</strong> Shell tidak membaca file manifest statis.
+            Remote harus didaftarkan di <strong>IAM Database</strong> agar shell dapat menemukannya.
+          </keu-alert>
+
+          <h3>Option A — Melalui IAM Admin UI</h3>
+          <p>Buka <code>{{ iamUiPath }}</code> → klik <strong>+ Create App</strong>, isi field:</p>
+          <ul class="steps-list">
+            <li><strong>Key</strong>: <code>my-feature</code> — kebab-case, akan menjadi <code>routePath</code> di shell</li>
+            <li><strong>Name</strong>: <code>My Feature</code> — nama yang tampil di loading screen</li>
+            <li><strong>Type</strong>: <code>Frontend</code></li>
+            <li><strong>Remote Entry URL</strong>: <code>http://localhost:4205/remoteEntry.json</code></li>
+            <li><strong>Remote Name</strong>: <code>remoteMyFeature</code> — <strong>WAJIB</strong> sama persis dengan <code>remoteName</code> di <code>remote.config.json</code></li>
+          </ul>
+
+          <h3>Option B — SQL Langsung</h3>
+          <pre><code [textContent]="iamRegisterSqlCode"></code></pre>
+
+          <keu-alert variant="danger">
+            <strong>Field <code>remote_name</code> WAJIB diisi</strong> dan harus cocok persis
+            dengan <code>remoteName</code> di <code>remote.config.json</code>.
+            Jika kosong atau salah, shell menurunkan nama yang berbeda → loading forever.
+          </keu-alert>
+          <keu-alert variant="default">
+            Setelah register, lakukan hard refresh di shell:
             <strong>Cmd+Shift+R</strong> (Mac) / <strong>Ctrl+Shift+R</strong> (Windows)
-          </div>
+          </keu-alert>
         </div>
       </section>
 
-      <div class="divider"></div>
+      <keu-divider padding="32"></keu-divider>
 
       <!-- ── Verification Checklist ── -->
       <section id="checklist" class="card">
@@ -186,16 +119,16 @@
         <div class="card-body">
 
           <h3>NG0912 — Component Collision</h3>
-          <div class="alert alert-error">
+          <keu-alert variant="danger">
             Dua remote memiliki selector yang sama. Pastikan
             <code>selector</code> di <code>remote-entry.component.ts</code> unik,
             contoh: <code>app-remote-my-feature-entry</code>.
-          </div>
+          </keu-alert>
 
           <h3>NG04002 — Route Not Found</h3>
-          <div class="alert alert-warning">
+          <keu-alert variant="warning">
             Jangan gunakan prefix path remote di <code>routerLink</code>!
-          </div>
+          </keu-alert>
           <p><strong>❌ Salah:</strong></p>
           <pre><code [textContent]="routerLinkBadCode"></code></pre>
           <p><strong>✅ Benar:</strong></p>
@@ -207,8 +140,20 @@
           </ul>
           <pre><code [textContent]="killPortCode"></code></pre>
           <ul class="steps-list">
-            <li>Pastikan <code>federation.manifest.json</code> valid JSON (tidak ada trailing comma)</li>
+            <li>Pastikan <code>remote_name</code> di IAM DB terisi (bukan NULL)</li>
             <li>Pastikan dev server MFE sudah berjalan sebelum membuka shell</li>
+          </ul>
+
+          <h3>Loading Forever — Progress Bar Tidak Berhenti</h3>
+          <keu-alert variant="danger">
+            Penyebab paling umum: <code>App.key</code> di IAM DB tidak cocok dengan <code>remoteName</code> di MFE Anda.
+            Shell menurunkan <code>elementName</code> dari <code>key</code>, bukan dari <code>remote_name</code>.
+          </keu-alert>
+          <pre><code [textContent]="loadingForeverNote"></code></pre>
+          <ul class="steps-list">
+            <li>Cek kolom <code>key</code> dan <code>remote_name</code> di tabel <code>apps</code></li>
+            <li>Pastikan <code>remote_name</code> terisi eksplisit, tidak dibiarkan NULL</li>
+            <li>Nilai <code>remote_name</code> harus persis sama dengan <code>remoteName</code> di <code>remote.config.json</code></li>
           </ul>
         </div>
       </section>
@@ -222,10 +167,141 @@
           <ol class="steps-list">
             <li *ngFor="let step of nextSteps">{{ step }}</li>
           </ol>
-          <div class="alert alert-success" style="margin-top:1rem">
+          <keu-alert variant="success" style="margin-top:1rem">
             Remote Anda siap dikembangkan! Lihat tab <strong>Permission Guide</strong>
             untuk integrasi dengan sistem IAM.
-          </div>
+          </keu-alert>
+        </div>
+      </section>
+
+      <keu-divider padding="32"></keu-divider>
+
+      <!-- ═══════════ MANUAL STEPS (collapsed reference) ═══════════ -->
+      <section id="manual-steps" class="card">
+        <div class="card-header">
+          <keu-chip variant="default" size="sm">Referensi</keu-chip>
+          <h2>📖 Manual Steps (Tanpa clone.js)</h2>
+        </div>
+        <div class="card-body">
+          <keu-alert variant="default">
+            Langkah-langkah di bawah hanya perlu jika Anda <strong>tidak menggunakan</strong> <code>clone.js</code>.
+            Script clone otomatis mengerjakan semua Step A–E.
+          </keu-alert>
+        </div>
+      </section>
+
+      <!-- ── Step A ── -->
+      <section class="card">
+        <div class="card-header">
+          <keu-chip variant="primary" size="sm">Step A</keu-chip>
+          <h2>Clone &amp; Rename Folder</h2>
+        </div>
+        <div class="card-body">
+          <p>Copy folder <code>starter.mfe</code> ke nama baru sesuai modul Anda.</p>
+          <pre><code [textContent]="cloneCode"></code></pre>
+          <keu-alert variant="default">
+            Gunakan suffix <code>.mfe</code> sesuai konvensi project, contoh: <code>my-feature.mfe</code>
+          </keu-alert>
+        </div>
+      </section>
+
+      <!-- ── Step B ── -->
+      <section class="card">
+        <div class="card-header">
+          <keu-chip variant="primary" size="sm">Step B</keu-chip>
+          <h2>Edit Config Files</h2>
+        </div>
+        <div class="card-body">
+          <p>Dua file yang perlu di-edit untuk mendefinisikan identitas remote Anda:</p>
+
+          <h3>remote.config.json</h3>
+          <p>File utama yang mengontrol semua penamaan — <strong>satu sumber kebenaran</strong>.</p>
+          <pre><code [textContent]="remoteConfigCode"></code></pre>
+
+          <h3>package.json</h3>
+          <p>Sesuaikan <code>name</code> dengan nama folder.</p>
+          <pre><code [textContent]="packageJsonCode"></code></pre>
+        </div>
+      </section>
+
+      <!-- ── Step C ── -->
+      <section class="card">
+        <div class="card-header">
+          <keu-chip variant="danger" size="sm">Step C — KRITIS</keu-chip>
+          <h2>Update Unique Names</h2>
+        </div>
+        <div class="card-body">
+          <keu-alert variant="danger">
+            <strong>⚠️ Wajib!</strong> Tiga file ini harus diupdate agar tidak bentrok dengan remote lain.
+            Error NG0912 &amp; NG04002 hampir selalu disebabkan langkah ini terlewat.
+          </keu-alert>
+
+          <h3>File 1: remote-entry.element.ts</h3>
+          <pre><code [textContent]="elementTsCode"></code></pre>
+
+          <h3>File 2: remote-entry.component.ts</h3>
+          <pre><code [textContent]="entryComponentCode"></code></pre>
+
+          <h3>File 3: index.ts</h3>
+          <pre><code [textContent]="entryIndexCode"></code></pre>
+
+          <keu-alert variant="default">
+            <strong>Tip:</strong> Gunakan Find &amp; Replace di editor — ganti semua
+            <code>starter</code> → <code>my-feature</code> dan
+            <code>Starter</code> → <code>MyFeature</code> di ketiga file tersebut.
+          </keu-alert>
+        </div>
+      </section>
+
+      <!-- ── Step D — Naming Cheatsheet ── -->
+      <section id="step-4" class="card">
+        <div class="card-header">
+          <keu-chip variant="primary" size="sm">Step D</keu-chip>
+          <h2>Naming Pattern Cheatsheet</h2>
+        </div>
+        <div class="card-body">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Yang Diganti</th>
+                <th>Format</th>
+                <th>Contoh Hasil</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of namingTable">
+                <td><code>{{ row.what }}</code></td>
+                <td>{{ row.pattern }}</td>
+                <td><code>{{ row.example }}</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <keu-alert variant="default" style="margin-top:1rem">
+            <strong>Cara cepat:</strong> Di VS Code, buka setiap file → Cmd+H →
+            ganti <code>starter</code> → nama fitur Anda (lowercase), dan
+            <code>Starter</code> → nama fitur Anda (PascalCase).
+          </keu-alert>
+        </div>
+      </section>
+
+      <!-- ── Step E ── -->
+      <section class="card">
+        <div class="card-header">
+          <keu-chip variant="primary" size="sm">Step E</keu-chip>
+          <h2>Setup &amp; Run</h2>
+        </div>
+        <div class="card-body">
+          <p>Generate <code>angular.json</code> dari <code>remote.config.json</code>, lalu jalankan dev server:</p>
+          <pre><code [textContent]="setupRunCode"></code></pre>
+          <keu-alert variant="default">
+            Dev server berjalan di <code>http://localhost:4205</code>.
+            Yang perlu diverifikasi bukan tampilan UI standalone, melainkan bahwa
+            <code>remoteEntry.json</code> dapat diakses oleh shell:
+          </keu-alert>
+          <pre><code>curl http://localhost:4205/remoteEntry.json</code></pre>
+          <keu-alert variant="success">
+            ✅ Jika response berisi JSON dengan <code>exposes</code>, remote siap dimuat oleh shell.
+          </keu-alert>
         </div>
       </section>
 

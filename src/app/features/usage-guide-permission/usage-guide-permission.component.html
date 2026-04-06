@@ -9,9 +9,9 @@
   </div>
 
   <div>
-    <button *hasPermission="'dashboard:widgets:create'" class="btn btn-primary">
+    <keu-button *hasPermission="'dashboard:widgets:create'" variant="primary">
       Create Item
-    </button>
+    </keu-button>
   </div>
 
   <div class="content-layout">
@@ -39,7 +39,7 @@
         <div class="card">
           <div class="card-header">🛡 Permission-Based Access Control</div>
           <div class="card-body">
-            <div class="alert alert-info">
+            <keu-alert variant="default">
               <strong>Lightweight permission module built-in di setiap MFE starter</strong>
               <p style="margin-top: 8px; margin-bottom: 0;">
                 Module ini menyediakan <strong>directives</strong>, <strong>pipes</strong>, <strong>route
@@ -47,30 +47,30 @@
                 dan <strong>service</strong> untuk mengontrol akses UI berdasarkan permission user.
                 Terinspirasi dari <code>ngx-permissions</code>, tapi native Angular 20+ dengan signals.
               </p>
-            </div>
+            </keu-alert>
             <div class="feature-grid" style="margin-top: 16px;">
               <div class="feature-item">
-                <span class="badge badge-blue">Directive</span>
+                <keu-chip variant="primary" size="sm">Directive</keu-chip>
                 <code>*hasPermission</code> — show/hide berdasarkan 1 permission
               </div>
               <div class="feature-item">
-                <span class="badge badge-cyan">Directive</span>
+                <keu-chip variant="primary" size="sm">Directive</keu-chip>
                 <code>*hasAnyPermission</code> — show/hide OR logic
               </div>
               <div class="feature-item">
-                <span class="badge badge-green">Pipe</span>
+                <keu-chip variant="success" size="sm">Pipe</keu-chip>
                 <code>hasPermission</code> — ternary binding di template
               </div>
               <div class="feature-item">
-                <span class="badge badge-orange">Guard</span>
+                <keu-chip variant="accent" size="sm">Guard</keu-chip>
                 <code>permissionGuard()</code> — route-level access control
               </div>
               <div class="feature-item">
-                <span class="badge badge-purple">Service</span>
+                <keu-chip variant="outlined" size="sm">Service</keu-chip>
                 <code>PermissionService</code> — programmatic checks
               </div>
               <div class="feature-item">
-                <span class="badge badge-red">Reactive</span>
+                <keu-chip variant="danger" size="sm">Reactive</keu-chip>
                 BehaviorSubject + Signal — dual reactivity
               </div>
             </div>
@@ -78,7 +78,7 @@
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-files">
         <div class="card">
@@ -111,7 +111,7 @@
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-import">
         <div class="card">
@@ -119,18 +119,18 @@
           <div class="card-body">
             <p>Semua export tersedia dari barrel <code>index.ts</code>:</p>
             <pre class="code-block"><code [textContent]="usageImportCode"></code></pre>
-            <div class="alert alert-success">
+            <keu-alert variant="success">
               ✅ Semua standalone — cukup import di component yang butuh
-            </div>
+            </keu-alert>
           </div>
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-service">
         <div class="card">
-          <div class="card-header"><span class="badge badge-purple">Service</span> PermissionService</div>
+          <div class="card-header"><keu-chip variant="outlined" size="sm">Service</keu-chip> PermissionService</div>
           <div class="card-body">
             <p>Gunakan di component/service untuk check permission secara programmatic:</p>
             <pre class="code-block"><code [textContent]="usageServiceCode"></code></pre>
@@ -152,28 +152,28 @@
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-directive-single">
         <div class="card">
-          <div class="card-header"><span class="badge badge-blue">Directive</span> *hasPermission</div>
+          <div class="card-header"><keu-chip variant="primary" size="sm">Directive</keu-chip> *hasPermission</div>
           <div class="card-body">
             <p>Structural directive untuk show/hide element berdasarkan <strong>1 permission</strong>:</p>
             <pre class="code-block"><code [textContent]="usageDirectiveSingleCode"></code></pre>
-            <div class="alert alert-info">
+            <keu-alert variant="default">
               <strong>Else Template:</strong>
               Gunakan syntax: <code>*hasPermission="'perm'; else templateRef"</code> untuk menampilkan fallback UI saat
               tidak punya akses.
-            </div>
+            </keu-alert>
           </div>
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-directive-any">
         <div class="card">
-          <div class="card-header"><span class="badge badge-cyan">Directive</span> *hasAnyPermission</div>
+          <div class="card-header"><keu-chip variant="primary" size="sm">Directive</keu-chip> *hasAnyPermission</div>
           <div class="card-body">
             <p>Structural directive untuk show/hide jika user punya <strong>salah satu</strong> dari permission (OR
               logic):</p>
@@ -182,29 +182,29 @@
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-pipe">
         <div class="card">
-          <div class="card-header"><span class="badge badge-green">Pipe</span> hasPermission &amp; hasAnyPermission
+          <div class="card-header"><keu-chip variant="success" size="sm">Pipe</keu-chip> hasPermission &amp; hasAnyPermission
           </div>
           <div class="card-body">
             <p>Pipes untuk digunakan di template binding (property binding, *ngIf, dsb.):</p>
             <pre class="code-block"><code [textContent]="usagePipeCode"></code></pre>
-            <div class="alert alert-warning">
+            <keu-alert variant="warning">
               <strong>⚠ Impure Pipe</strong>
               Kedua pipe ini impure (pure: false), sehingga otomatis re-evaluate saat permissions berubah. Cocok untuk
               reactive UI, tapi hindari penggunaan berlebihan di template yang sangat besar.
-            </div>
+            </keu-alert>
           </div>
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-guard">
         <div class="card">
-          <div class="card-header"><span class="badge badge-orange">Guard</span> permissionGuard()</div>
+          <div class="card-header"><keu-chip variant="accent" size="sm">Guard</keu-chip> permissionGuard()</div>
           <div class="card-body">
             <p>Factory function yang return <code>CanActivateFn</code> untuk route-level protection:</p>
             <pre class="code-block"><code [textContent]="usageGuardCode"></code></pre>
@@ -219,7 +219,7 @@
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-component-import">
         <div class="card">
@@ -227,26 +227,26 @@
           <div class="card-body">
             <p>Karena semua directive/pipe standalone, import langsung di component yang butuh:</p>
             <pre class="code-block"><code [textContent]="usageComponentImportCode"></code></pre>
-            <div class="alert alert-success">
+            <keu-alert variant="success">
               ✅ Tidak perlu NgModule — cukup tambahkan ke imports array di @Component
-            </div>
+            </keu-alert>
           </div>
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-storage">
         <div class="card">
           <div class="card-header">🗄 Storage &amp; Permission Flow</div>
           <div class="card-body">
             <pre class="code-block"><code [textContent]="usageStorageCode"></code></pre>
-            <div class="alert alert-info">
+            <keu-alert variant="default">
               <strong>Auto-Load:</strong>
               PermissionService otomatis memanggil loadFromStorage() di constructor. Jika localStorage sudah terisi saat
               MFE load, permissions langsung tersedia.
-            </div>
-            <hr class="divider">
+            </keu-alert>
+            <keu-divider padding="24"></keu-divider>
             <h4>🏗 Architecture Flow</h4>
             <ol class="steps-list">
               <li>
@@ -278,23 +278,23 @@
         </div>
       </section>
 
-      <hr class="divider">
+      <keu-divider padding="24"></keu-divider>
 
       <section id="usage-naming">
         <div class="card">
           <div class="card-header">🏷 Permission Naming Convention</div>
           <div class="card-body">
-            <div class="alert alert-warning">
+            <keu-alert variant="warning">
               ⚠ Konsistensi naming permission penting untuk interoperabilitas!
-            </div>
+            </keu-alert>
             <div class="naming-rules" style="margin-top: 16px;">
               <h3>Format: <code>[module]:[resource]:[action]</code></h3>
               <ul>
-                <li><span class="badge badge-blue">module</span> Nama module (e.g., <code>iam</code>,
+                <li><keu-chip variant="primary" size="sm">module</keu-chip> Nama module (e.g., <code>iam</code>,
                   <code>dashboard</code>, <code>moduley</code>)</li>
-                <li><span class="badge badge-green">resource</span> Entitas/resource (e.g., <code>users</code>,
+                <li><keu-chip variant="success" size="sm">resource</keu-chip> Entitas/resource (e.g., <code>users</code>,
                   <code>roles</code>, <code>widgets</code>)</li>
-                <li><span class="badge badge-orange">action</span> Aksi (e.g., <code>view</code>, <code>create</code>,
+                <li><keu-chip variant="accent" size="sm">action</keu-chip> Aksi (e.g., <code>view</code>, <code>create</code>,
                   <code>update</code>, <code>delete</code>, <code>manage</code>)</li>
               </ul>
               <div class="example-box">
@@ -309,11 +309,11 @@
                 </ul>
               </div>
             </div>
-            <div class="alert alert-info" style="margin-top: 16px;">
+            <keu-alert variant="default" style="margin-top: 16px;">
               <strong>Permission strings di-define di database IAM (tabel frontend_modules.permissions)</strong>
               <p style="margin: 4px 0 0;">Admin mendaftarkan permission di IAM API, lalu assign ke roles. User yang
                 punya role tersebut akan mendapat permission saat fetch menu tree.</p>
-            </div>
+            </keu-alert>
           </div>
         </div>
       </section>
