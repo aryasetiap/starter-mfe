@@ -173,9 +173,9 @@ for (const file of ['clone.js', 'CLONE_GUIDE.md']) {
   }
 }
 
-// Remove demo features (setup-guide & usage-guide-permission)
+// Remove all demo features
 const featuresDir = path.join(targetDir, 'src/app/features');
-for (const demo of ['setup-guide', 'usage-guide-permission']) {
+for (const demo of ['setup-guide', 'usage-guide-permission', 'component-library-demo', 'agent-guide']) {
   const p = path.join(featuresDir, demo);
   if (fs.existsSync(p)) {
     fs.rmSync(p, { recursive: true });

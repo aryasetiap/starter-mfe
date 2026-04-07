@@ -21,8 +21,6 @@ import {
   KeuSliderComponent,
   KeuRatingComponent,
   KeuPaginationComponent,
-  KeuLinkComponent,
-  KeuButtonGroupComponent,
   KeuDatepickerComponent,
   KeuBreadcrumbComponent,
   KeuTabsComponent,
@@ -31,9 +29,11 @@ import {
   KeuDropdownComponent,
   KeuAutocompleteComponent,
   KeuModalComponent,
-  KeuRichtextComponent,
-  KeuTreeSelectComponent
-} from 'danarakca-design-system';
+  KeuTreeSelectComponent,
+  KeuLinkComponent,
+  KeuButtonGroupComponent,
+  KeuRichtextComponent
+} from '@danarakca/keu-ui';
 
 @Component({
   selector: 'app-component-library-demo',
@@ -61,8 +61,6 @@ import {
     KeuSliderComponent,
     KeuRatingComponent,
     KeuPaginationComponent,
-    KeuLinkComponent,
-    KeuButtonGroupComponent,
     KeuDatepickerComponent,
     KeuBreadcrumbComponent,
     KeuTabsComponent,
@@ -71,8 +69,10 @@ import {
     KeuDropdownComponent,
     KeuAutocompleteComponent,
     KeuModalComponent,
-    KeuRichtextComponent,
-    KeuTreeSelectComponent
+    KeuTreeSelectComponent,
+    KeuLinkComponent,
+    KeuButtonGroupComponent,
+    KeuRichtextComponent
   ],
   templateUrl: './component-library-demo.component.html',
   styleUrls: ['./component-library-demo.component.scss']
@@ -142,6 +142,15 @@ export class ComponentLibraryDemoComponent {
     { label: 'Vue', value: 'vue' },
     { label: 'Svelte', value: 'svelte' }
   ];
+
+  // Button group items
+  buttonGroupItems = [
+    { label: 'Daily', value: 'daily' },
+    { label: 'Weekly', value: 'weekly' },
+    { label: 'Monthly', value: 'monthly' },
+    { label: 'Yearly', value: 'yearly' }
+  ];
+  buttonGroupValue: string | number = 'daily';
 
   // Tree select nodes
   treeNodes = [

@@ -14,7 +14,7 @@
         </span>
         <div class="title-group">
           <h1 class="page-title">Danarakca Design System</h1>
-          <p class="page-subtitle">Katalog lengkap 25+ komponen UI dari danarakca-design-system</p>
+          <p class="page-subtitle">Katalog lengkap 30+ komponen UI dari @danarakca/keu-ui</p>
         </div>
       </div>
     </div>
@@ -421,18 +421,11 @@ export class MyComponent {{ '{' }}{{ '}' }}</pre>
         <p class="component-desc">Komponen modal/dialog</p>
         <div class="component-demo">
           <keu-button variant="primary" (clicked)="openModal()">Open Modal</keu-button>
-          <keu-modal [open]="isModalOpen" variant="dialog">
-            <div style="padding: 1.5rem;">
-              <h3 style="margin: 0 0 1rem 0;">Modal Title</h3>
-              <p>This is modal content. Click outside or press ESC to close.</p>
-              <div style="margin-top: 1.5rem; text-align: right;">
-                <keu-button variant="primary" (clicked)="closeModal()">Close</keu-button>
-              </div>
-            </div>
+          <keu-modal [(visible)]="isModalOpen" variant="dialog" title="Modal Title" description="This is modal content. Click outside or press ESC to close." (confirm)="closeModal()" (cancel)="closeModal()">
           </keu-modal>
         </div>
-        <code class="code-snippet">&lt;keu-modal [open]="isOpen" variant="dialog"&gt;Content&lt;/keu-modal&gt;</code>
-        <p class="api-info"><strong>Props:</strong> open, variant, icon, size, closeButton</p>
+        <code class="code-snippet">&lt;keu-modal [(visible)]="isOpen" variant="dialog" title="Judul" description="Isi modal"&gt;&lt;/keu-modal&gt;</code>
+        <p class="api-info"><strong>Props:</strong> visible, variant, icon, title, description, confirmText, cancelText, showActions, closeOnBackdrop</p>
       </div>
     </div>
 
@@ -447,6 +440,32 @@ export class MyComponent {{ '{' }}{{ '}' }}</pre>
         </div>
         <code class="code-snippet">&lt;keu-tree-select [nodes]="treeNodes" mode="single"&gt;&lt;/keu-tree-select&gt;</code>
         <p class="api-info"><strong>Props:</strong> nodes, mode, placeholder, checkable</p>
+      </div>
+    </div>
+
+    <!-- 30. BUTTON GROUP -->
+    <div class="demo-section">
+      <h2 class="section-title">30. Button Group</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen grup tombol toggle/filter</p>
+        <div class="component-demo">
+          <keu-button-group [items]="buttonGroupItems" [(value)]="buttonGroupValue" variant="chip"></keu-button-group>
+        </div>
+        <code class="code-snippet">&lt;keu-button-group [items]="items" [(value)]="value" variant="chip"&gt;&lt;/keu-button-group&gt;</code>
+        <p class="api-info"><strong>Props:</strong> items, value, variant (button|chip), scrollable</p>
+      </div>
+    </div>
+
+    <!-- 31. RICHTEXT -->
+    <div class="demo-section">
+      <h2 class="section-title">31. Richtext Editor</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen rich text editor berbasis CKEditor 5</p>
+        <div class="component-demo">
+          <keu-richtext [(ngModel)]="richtextValue" label="Deskripsi" placeholder="Tulis konten..." [height]="250"></keu-richtext>
+        </div>
+        <code class="code-snippet">&lt;keu-richtext label="Deskripsi" [height]="250"&gt;&lt;/keu-richtext&gt;</code>
+        <p class="api-info"><strong>Props:</strong> label, placeholder, helperText, disabled, height</p>
       </div>
     </div>
 

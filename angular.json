@@ -52,12 +52,8 @@
               }
             ],
             "styles": [
-<<<<<<< Updated upstream
+              "node_modules/ckeditor5/dist/ckeditor5.css",
               "src/styles.scss"
-=======
-              "node_modules/@danarakca/keu-ui/src/lib/keu-ui.theme.scss",
-              "src/styles.css"
->>>>>>> Stashed changes
             ],
             "stylePreprocessorOptions": {
               "includePaths": ["node_modules/@danarakca/keu-ui/src/lib/styles"]

@@ -56,13 +56,13 @@ export class MyComponent {
 }`;
 
   usageDirectiveSingleCode = `<!-- Show button only if user has permission -->
-<button *hasPermission="'moduley:items:create'" class="btn btn-primary">
+<keu-button *hasPermission="'moduley:items:create'" variant="primary">
   + Create Item
-</button>
+</keu-button>
 
 <!-- With else template for fallback UI -->
 <div *hasPermission="'moduley:items:edit'; else readOnly">
-  <input [(ngModel)]="itemName" />
+  <keu-input [(ngModel)]="itemName" label="Item Name"></keu-input>
 </div>
 <ng-template #readOnly>
   <span>{{ itemName }}</span>
@@ -70,8 +70,8 @@ export class MyComponent {
 
   usageDirectiveAnyCode = `<!-- Show if user has ANY of these permissions (OR logic) -->
 <div *hasAnyPermission="['moduley:items:update', 'moduley:items:delete']">
-  <button class="btn">Edit</button>
-  <button class="btn btn-danger">Delete</button>
+  <keu-button variant="primary-outline" size="sm">Edit</keu-button>
+  <keu-button variant="danger" size="sm">Delete</keu-button>
 </div>
 
 <!-- With else template -->
@@ -79,7 +79,7 @@ export class MyComponent {
   <h3>Admin Panel</h3>
 </div>
 <ng-template #noAdmin>
-  <div class="alert alert-error">Access Denied (403) — No Admin Access</div>
+  <keu-alert variant="danger">Access Denied (403) — No Admin Access</keu-alert>
 </ng-template>`;
 
   usagePipeCode = `<!-- Disable button if no permission (using pipe) -->
@@ -128,16 +128,18 @@ export const routes: Routes = [
   standalone: true,
   imports: [
     CommonModule,
-    // Import directives & pipes directly in standalone components
+    // keu-ui components
+    KeuButtonComponent,
+    // Import permission directives & pipes
     HasPermissionDirective,
     HasAnyPermissionDirective,
     HasPermissionPipe,
     HasAnyPermissionPipe,
   ],
   template: \`
-    <button *hasPermission="'moduley:items:create'" class="btn">
+    <keu-button *hasPermission="'moduley:items:create'" variant="primary">
       Create
-    </button>
+    </keu-button>
   \`,
 })
 export class MyFeatureComponent { }`;

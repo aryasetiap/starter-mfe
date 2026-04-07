@@ -1,14 +1,18 @@
 .usage-guide-container {
   padding: 1.5rem;
+  padding-bottom: 4rem;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   max-width: 100%;
 }
 
 .header-card {
-  margin-bottom: 1.5rem;
-  background: linear-gradient(135deg, var(--keu-primary-600) 0%, var(--keu-primary-900) 100%);
+  margin-bottom: 2rem;
+  background: linear-gradient(135deg, #275EA8 0%, #003d7a 100%);
   color: white;
-  border-radius: 8px;
-  padding: 2rem;
+  border-radius: 12px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 
   .header-content {
     h1 {
@@ -19,6 +23,7 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
+      letter-spacing: -0.5px;
     }
 
     p {
@@ -52,16 +57,16 @@
 }
 
 .code-block {
-  background: #f6f8fa;
-  border: 1px solid var(--keu-neutral-200);
-  border-radius: 6px;
-  padding: 16px;
+  background: #282c34;
+  color: #abb2bf;
+  border-radius: 10px;
+  padding: 1.25rem;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.7;
   overflow-x: auto;
   white-space: pre;
-  color: #24292e;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .naming-rules {
@@ -165,26 +170,32 @@
 // ─── Utility Classes ────────────────────────────────────────────
 
 .card {
-  border: 1px solid var(--keu-neutral-200);
-  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
   margin-bottom: 24px;
   background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
 }
 
 .card-header {
-  padding: 12px 20px;
-  font-weight: 600;
-  font-size: 18px;
-  border-bottom: 1px solid var(--keu-neutral-200);
-  color: var(--keu-neutral-900);
+  padding: 1rem 1.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  color: #003d7a;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .card-body {
-  padding: 20px;
+  padding: 1.5rem;
 }
 
 .toc {

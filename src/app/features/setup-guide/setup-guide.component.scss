@@ -1,23 +1,27 @@
 .setup-guide-container {
   min-height: 100vh;
-  background: var(--keu-neutral-100);
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   padding: 24px;
+  padding-bottom: 4rem;
 
   .header-card {
-    margin-bottom: 24px;
-    background: linear-gradient(135deg, var(--keu-primary-600) 0%, var(--keu-primary-900) 100%);
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #275EA8 0%, #003d7a 100%);
     color: white;
-    border-radius: 8px;
-    padding: 24px 32px;
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 
     .header-content {
       h1 {
         color: white;
-        font-size: 32px;
-        margin-bottom: 16px;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
         display: flex;
         align-items: center;
         gap: 12px;
+        letter-spacing: -0.5px;
       }
 
       p {
@@ -177,13 +181,14 @@
   .code-block {
     background: #282c34;
     color: #abb2bf;
-    padding: 16px;
-    border-radius: 8px;
+    padding: 1.25rem;
+    border-radius: 10px;
     overflow-x: auto;
     margin: 16px 0;
     font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
 
     code {
       color: #abb2bf;
@@ -254,26 +259,32 @@
   // ─── Utility Classes ────────────────────────────────────────────
 
   .card {
-    border: 1px solid var(--keu-neutral-200);
-    border-radius: 8px;
-    margin-bottom: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
     background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
   }
 
   .card-header {
-    padding: 12px 20px;
-    font-weight: 600;
-    font-size: 18px;
-    border-bottom: 1px solid var(--keu-neutral-200);
-    color: var(--keu-neutral-900);
+    padding: 1rem 1.5rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    color: #003d7a;
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
   .card-body {
-    padding: 20px;
+    padding: 1.5rem;
   }
 
   .toc {

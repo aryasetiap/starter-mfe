@@ -34,4 +34,11 @@ export const routes: Routes = [
         m => m.ComponentLibraryDemoComponent,
       ),
   },
+  {
+    path: 'agent-guide',
+    loadComponent: () =>
+      import('./features/agent-guide/agent-guide.component').then(
+        m => m.AgentGuideComponent,
+      ),
+  },
 ];
