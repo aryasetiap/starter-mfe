@@ -23,8 +23,11 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
     // Detect remote name from window location (e.g. /dashboard → remoteDashboard)
     const segments = window.location.pathname.split('/').filter(Boolean);
     const basePath = segments[0] || '';
-    // Convention: dashboard → remoteDashboard
-    this.remoteName = 'remote' + basePath.charAt(0).toUpperCase() + basePath.slice(1);
+    // Convention: pr-dsc → remotePrDsc (kebab-case → camelCase)
+    this.remoteName = 'remote' + basePath
+      .split('-')
+      .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1))
+      .join('');
 
     // 1. Listen to shell's navigate events (shell → remote)
     window.addEventListener(`${this.remoteName}:navigate`, (event: Event) => {

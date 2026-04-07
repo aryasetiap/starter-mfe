@@ -51,7 +51,7 @@ const angularJson = {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.css"],
+            "styles": ["node_modules/ckeditor5/dist/ckeditor5.css", "src/styles.scss"],
             "polyfills": ["src/polyfills.ts", "zone.js", "es-module-shims"]
           },
           "configurations": {
