@@ -1,10 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { getShellAuthContext, SHELL_PERMISSIONS_EVENT } from '../auth/shell-auth-context';
 
 /**
  * Permission Service - manages user permissions for UI access control.
  *
- * Permissions are loaded from localStorage (authzData) after login.
+ * Permissions are loaded from the shell auth context after login.
  * Use this service to check permissions programmatically,
  * or use the directives/pipe for template-based access control.
  *
@@ -21,6 +22,7 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class PermissionService {
   private readonly permissionsSubject = new BehaviorSubject<Set<string>>(new Set());
+  private readonly permissionsListener = () => this.loadFromStorage();
 
   /** Observable of current permissions set */
   readonly permissions$ = this.permissionsSubject.asObservable();
@@ -32,6 +34,7 @@ export class PermissionService {
   readonly permissions = this._permissions.asReadonly();
 
   constructor() {
+    document.addEventListener(SHELL_PERMISSIONS_EVENT, this.permissionsListener);
     this.loadFromStorage();
   }
 
@@ -104,17 +107,13 @@ export class PermissionService {
   }
 
   /**
-   * Load permissions from localStorage (authzData).
+   * Load permissions from the shell auth context.
    * Called on service init and can be called manually after login.
    */
   loadFromStorage(): void {
     try {
-      const authzData = localStorage.getItem('authzData');
-      if (authzData) {
-        const parsed = JSON.parse(authzData);
-        const permissions = parsed.permissions || [];
-        this.loadPermissions(permissions);
-      }
+      const permissions = getShellAuthContext().permissions || [];
+      this.loadPermissions(permissions);
     } catch {
       // Silent fail - no permissions loaded
     }

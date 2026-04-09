@@ -141,18 +141,22 @@ export const routes: Routes = [
 })
 export class MyFeatureComponent { }`;
 
-  usageStorageCode = `// Permission data is stored in localStorage as:
-// Key: 'authzData'
-// Value: { "permissions": ["moduley:items:view", "moduley:items:create", ...] }
+  usageStorageCode = `// Permission data is stored in shell runtime memory as:
+// window.__shellAuthContext = {
+//   accessToken: '...',
+//   permissions: ["moduley:items:view", "moduley:items:create", ...],
+//   roles: [...],
+//   isSuperAdmin: false
+// }
 
-// The PermissionService auto-loads from localStorage on init.
-// Shell app saves permissions after fetching from IAM Menu/tree API.
+// The shell then broadcasts 'shell:permissions-loaded'.
+// Remote PermissionService auto-loads from shell auth context on init.
 
 // Flow:
 // 1. User logs in → Shell fetches /api/Menu/tree
 // 2. Shell extracts grantedPermissions from menu tree
-// 3. Shell saves to localStorage: { permissions: [...] }
-// 4. PermissionService.loadFromStorage() picks them up
+// 3. Shell writes window.__shellAuthContext
+// 4. Shell dispatches 'shell:permissions-loaded'
 // 5. Directives/pipes/guards reactively update UI`;
 
   permissionFiles = [
