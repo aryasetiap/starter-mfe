@@ -102,8 +102,21 @@ console.log(`
 
 // ─── Step 1: Copy folder ────────────────────────────────────
 
+function copyDirSync(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDirSync(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
 console.log(`  📁 Copying starter.mfe → ${folderName}...`);
-execSync(`cp -r "${starterDir}" "${targetDir}"`);
+copyDirSync(starterDir, targetDir);
 
 // Remove build artifacts & caches from copy
 for (const dir of ['node_modules', 'dist', '.angular', '.git']) {
