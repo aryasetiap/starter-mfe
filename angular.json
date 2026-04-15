@@ -56,7 +56,7 @@
               "src/styles.scss"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": ["node_modules/@danarakca/keu-ui/src/lib/styles"]
+              "includePaths": ["src/styles", "node_modules/@danarakca/keu-ui/src/lib/styles"]
             },
             "polyfills": [
               "src/polyfills.ts",
