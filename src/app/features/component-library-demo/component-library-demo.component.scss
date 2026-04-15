@@ -179,29 +179,8 @@
     width: 100%;
   }
 
-  keu-table,
-  keu-richtext {
+  keu-table {
     width: 100%;
-  }
-}
-
-// Fix for richtext/CKEditor styling
-keu-richtext {
-  display: block;
-  
-  ::ng-deep {
-    .ck-editor {
-      width: 100%;
-    }
-    
-    .ck-editor__editable {
-      min-height: 200px;
-      max-height: 400px;
-    }
-    
-    .ck-content {
-      font-family: inherit;
-    }
   }
 }
 

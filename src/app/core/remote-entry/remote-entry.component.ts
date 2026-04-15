@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
+import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { LocationStrategy } from '@angular/common';
@@ -8,7 +8,7 @@ import { SilentLocationStrategy } from './silent-location-strategy';
 @Component({
   selector: 'app-remote-starter-entry',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet],
   templateUrl: './remote-entry.component.html',
   styleUrl: './remote-entry.component.css',
 })

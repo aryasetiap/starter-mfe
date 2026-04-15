@@ -31,8 +31,7 @@ import {
   KeuModalComponent,
   KeuTreeSelectComponent,
   KeuLinkComponent,
-  KeuButtonGroupComponent,
-  KeuRichtextComponent
+  KeuButtonGroupComponent
 } from '@danarakca/keu-ui';
 
 @Component({
@@ -71,8 +70,7 @@ import {
     KeuModalComponent,
     KeuTreeSelectComponent,
     KeuLinkComponent,
-    KeuButtonGroupComponent,
-    KeuRichtextComponent
+    KeuButtonGroupComponent
   ],
   templateUrl: './component-library-demo.component.html',
   styleUrls: ['./component-library-demo.component.scss']
@@ -90,7 +88,6 @@ export class ComponentLibraryDemoComponent {
   ratingValue = 3;
   datepickerValue: Date | null = null;
   isModalOpen = false;
-  richtextValue = '';
   autocompleteValue = '';
   treeSelectValue: any = null;
   
