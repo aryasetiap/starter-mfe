@@ -1,99 +1,57 @@
 # 🚀 Quick Guide: Clone Remote Baru
 
-Panduan singkat untuk clone `starter.mfe` dan buat remote microfrontend baru.
+Panduan singkat untuk clone `starter.mfe` dan buat remote microfrontend baru — **satu command, nol manual edit**.
 
 ---
 
-## Step-by-Step (5 Menit!)
+## Step-by-Step (2 Menit!)
 
-### 1️⃣ Clone & Rename
+### 1️⃣ Jalankan `clone.js`
 
 ```bash
-# Di root project
-cp -r starter.mfe my-new-remote
-cd my-new-remote
+# Di dalam folder starter.mfe
+node clone.js <remoteName> <port>
+
+# Contoh:
+node clone.js remoteMyFeature 4205
+node clone.js remoteKeuanganDaerah 4206
 ```
 
-### 2️⃣ Edit Config Files
+**Argumen:**
+| Argumen | Format | Contoh |
+|---------|--------|--------|
+| `remoteName` | camelCase + prefix `remote` | `remoteMyFeature` |
+| `port` | Port unik 1024–65535 (hindari 4200–4203) | `4205` |
 
-#### `remote.config.json`
-```json
-{
-  "remoteName": "remoteMyFeature",  // ← camelCase, prefix 'remote'
-  "port": 4205                       // ← Port unik (4201-4299)
-}
-```
-
-#### `package.json`
-```json
-{
-  "name": "my-new-remote",  // ← Sesuai folder name
-  "version": "0.0.0"
-}
-```
+Script akan otomatis:
+- ✅ Copy `starter.mfe` → `../my-feature.mfe/`
+- ✅ Update `remote.config.json` dan `package.json`
+- ✅ Replace semua unique names (element, function, selector, data-mfe)
+- ✅ Hapus demo features dan reset `app.routes.ts`
+- ✅ Jalankan `pnpm run setup` (generate `angular.json` + install deps)
+- ✅ Hapus `clone.js` dan `CLONE_GUIDE.md` dari project baru
 
 ---
 
-### 3️⃣ Update Unique Names (CRITICAL!)
+### 2️⃣ Naming Pattern (FYI)
 
-**Kenapa?** Setiap remote HARUS punya unique names untuk avoid collision.
-
-#### **File 1:** `src/app/core/remote-entry/remote-entry.element.ts`
-
-Cari dan ganti 3 tempat:
-
-```typescript
-// Line ~26
-const ELEMENT_NAME = 'remote-my-feature-element';  // ← remote-starter → remote-my-feature
-
-// Line ~50
-export async function defineRemoteMyFeatureElement() {  // ← Starter → MyFeature
-
-// Line ~56
-if (!document.querySelector('link[data-mfe="my-feature-styles"]')) {  // ← starter → my-feature
-  // ...
-  link.setAttribute('data-mfe', 'my-feature-styles');  // ← starter → my-feature
-}
-```
-
-#### **File 2:** `src/app/core/remote-entry/remote-entry.component.ts`
-
-```typescript
-// Line ~9
-@Component({
-  selector: 'app-remote-my-feature-entry',  // ← starter → my-feature
-  // ...
-})
-```
-
-#### **File 3:** `src/app/core/remote-entry/index.ts`
-
-```typescript
-export { defineRemoteMyFeatureElement } from './remote-entry.element';  // ← Starter → MyFeature
-```
-
----
-
-### 4️⃣ Naming Pattern Cheatsheet
-
-Dari `remoteName: "remoteMyFeature"` → derive semua names:
+Dari `remoteName: "remoteMyFeature"` → script otomatis derive:
 
 | What | Pattern | Example |
 |------|---------|---------|
 | **remoteName** | camelCase | `remoteMyFeature` |
-| **ELEMENT_NAME** | kebab-case + `-element` | `remote-my-feature-element` |
+| **folder** | kebab `.mfe` | `my-feature.mfe/` |
+| **ELEMENT_NAME** | kebab + `-element` | `remote-my-feature-element` |
 | **Function** | PascalCase `define...Element` | `defineRemoteMyFeatureElement` |
 | **Selector** | kebab `app-remote-...-entry` | `app-remote-my-feature-entry` |
-| **data-mfe** | kebab without `remote` + `-styles` | `my-feature-styles` |
-
-**Tip:** Replace semua `starter` → `my-feature` dan `Starter` → `MyFeature`.
+| **data-mfe** | kebab tanpa `remote` + `-styles` | `my-feature-styles` |
 
 ---
 
-### 5️⃣ Setup & Run
+### 3️⃣ Start & Verifikasi
 
 ```bash
-pnpm setup    # Generate angular.json + install deps
+cd ../my-feature.mfe
 pnpm start    # Dev server ➜ http://localhost:4205
 ```
 
@@ -101,7 +59,7 @@ pnpm start    # Dev server ➜ http://localhost:4205
 
 ---
 
-### 6️⃣ Register di Shell
+### 4️⃣ Register di Shell
 
 Edit `apbn.web/public/federation.manifest.json`:
 

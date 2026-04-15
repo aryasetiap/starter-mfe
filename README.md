@@ -10,13 +10,13 @@ Template untuk membuat remote microfrontend baru yang kompatibel dengan shell **
 - ✅ **Auto-detection** - Remote name dan routing path terdeteksi otomatis
 - ✅ **Zero config** - Hanya edit `remote.config.json` dan `package.json`
 - ✅ **Auth interceptor** - Automatic token injection & returnUrl support pada token expiration
-- ✅ **Component Library Demo** - Demo 32+ komponen UI dari danarakca-design-system
+- ✅ **Component Library Demo** - Demo 31+ komponen UI dari @danarakca/keu-ui
 
 ---
 
 ## 🎨 Component Library Demo
 
-Template ini sudah include **demo page lengkap** untuk explore semua komponen UI dari `danarakca-design-system`.
+Template ini sudah include **demo page lengkap** untuk explore semua komponen UI dari `@danarakca/keu-ui`.
 
 ### Akses Demo
 
@@ -25,7 +25,7 @@ Jalankan project dan buka:
 http://localhost:4203/component-library-demo
 ```
 
-### Komponen yang Tersedia (32 Komponen)
+### Komponen yang Tersedia (31 Komponen)
 
 Demo page menampilkan **live examples** dari:
 
@@ -34,8 +34,7 @@ Demo page menampilkan **live examples** dari:
 - Input, Textarea
 - Checkbox, Radio, Toggle Switch
 - Select Dropdown, Autocomplete, Tree Select
-- Date Picker, Rich Text Editor (CKEditor)
-- Slider, Rating
+- Date Picker, Slider, Rating
 
 **Data Display:**
 - Table (sortable, striped, hoverable)
@@ -51,16 +50,19 @@ Demo page menampilkan **live examples** dari:
 - Alert (success, danger, warning, info)
 - Modal/Dialog, Tooltip
 
+> **Rich Text Editor (CKEditor)** tersedia di secondary entry `@danarakca/keu-ui/richtext`.
+> Import terpisah diperlukan agar consumer yang tidak butuh CKEditor tidak membawa peer dependency-nya.
+
 ### Cara Menggunakan Komponen
 
 1. **Install package** (sudah terinstall di template):
    ```bash
-   pnpm install danarakca-design-system
+   pnpm add @danarakca/keu-ui
    ```
 
 2. **Import di component**:
    ```typescript
-   import { KeuButtonComponent, KeuInputComponent } from 'danarakca-design-system';
+   import { KeuButtonComponent, KeuInputComponent } from '@danarakca/keu-ui';
    
    @Component({
      standalone: true,
@@ -78,13 +80,21 @@ Demo page menampilkan **live examples** dari:
 
 3. **Import theme SCSS** (sudah di-setup di `styles.scss`):
    ```scss
-   @use 'danarakca-design-system/src/lib/keu-ui.theme';
+   @use '@danarakca/keu-ui/src/lib/keu-ui.theme';
+   ```
+
+4. **Rich Text Editor** (optional, install CKEditor peer deps dulu):
+   ```bash
+   pnpm add ckeditor5 @ckeditor/ckeditor5-angular
+   ```
+   ```typescript
+   import { KeuRichtextComponent } from '@danarakca/keu-ui/richtext';
    ```
 
 ### Dokumentasi Lengkap
 
-- **Live Demo**: [https://danarakca-design-system.pages.dev/](https://danarakca-design-system.pages.dev/)
-- **NPM Package**: [https://www.npmjs.com/package/danarakca-design-system](https://www.npmjs.com/package/danarakca-design-system)
+- **Live Demo (Storybook)**: [https://danarakca-keu-ui.pages.dev/](https://danarakca-keu-ui.pages.dev/)
+- **NPM Package**: [https://www.npmjs.com/package/@danarakca/keu-ui](https://www.npmjs.com/package/@danarakca/keu-ui)
 - **Local Demo**: `/component-library-demo` (di dalam template ini)
 
 **Tip:** Explore demo page untuk lihat semua props, events, dan contoh kode setiap komponen!
@@ -118,111 +128,48 @@ Template akan berjalan di **http://localhost:4203** dengan routes:
 
 ## Cara Membuat Remote Baru
 
-### 1. Copy folder ini
+Gunakan script `clone.js` yang sudah tersedia — **satu command, nol manual edit**.
+
+### 1. Jalankan `clone.js`
 
 ```bash
-cp -r starter.mfe nama-remote-baru
-cd nama-remote-baru
+# Di dalam folder starter.mfe
+node clone.js <remoteName> <port>
+
+# Contoh:
+node clone.js remoteUserManagement 4205
+node clone.js remoteKeuanganDaerah 4206
 ```
 
-### 2. Edit `remote.config.json`
+**Argumen:**
+- `remoteName` — camelCase dengan prefix `remote` (contoh: `remoteUserManagement`)
+- `port` — Port unik (1024–65535, hindari 4200–4203 yang sudah dipakai)
 
-```json
-{
-  "remoteName": "remoteNamaRemote",
-  "port": 4205
-}
-```
+Script otomatis mengerjakan:
+- Copy `starter.mfe` → `../user-management.mfe/`
+- Update `remote.config.json`, `package.json`, semua unique names
+- Reset `app.routes.ts` ke starting point bersih
+- Hapus demo features dan file `clone.js` dari project baru
+- Jalankan `pnpm run setup` (generate `angular.json` + install deps)
 
-**Konvensi naming:**
-- Gunakan camelCase dengan prefix `remote`
-- Contoh: `remoteDashboard`, `remoteIam`, `remoteUserManagement`
-- Port: Pilih port unik (4201-4299)
-
-### 3. Update Unique Names (PENTING!)
-
-**Untuk menghindari collision dengan remote lain**, setiap remote harus punya:
-- ✅ Unique element name
-- ✅ Unique function name  
-- ✅ Unique component selector
-- ✅ Unique style data-mfe attribute
-
-Edit file-file berikut sesuai dengan `remoteName`:
-
-#### a. `src/app/core/remote-entry/remote-entry.element.ts`
-
-```typescript
-// Contoh untuk remoteUserManagement:
-const ELEMENT_NAME = 'remote-user-management-element';  // ← Update ini
-
-export async function defineRemoteUserManagementElement() {  // ← Update ini
-  // ...
-  
-  if (!document.querySelector('link[data-mfe="user-management-styles"]')) {  // ← Update ini
-    // ...
-    link.setAttribute('data-mfe', 'user-management-styles');  // ← Update ini
-  }
-}
-```
-
-#### b. `src/app/core/remote-entry/remote-entry.component.ts`
-
-```typescript
-@Component({
-  selector: 'app-remote-user-management-entry',  // ← Update ini
-  // ...
-})
-```
-
-#### c. `src/app/core/remote-entry/index.ts`
-
-```typescript
-export { defineRemoteUserManagementElement } from './remote-entry.element';  // ← Update ini
-```
-
-**Naming pattern:**
-- `remoteName`: `remoteUserManagement` (camelCase)
-- `ELEMENT_NAME`: `remote-user-management-element` (kebab-case + `-element`)
-- Function: `defineRemoteUserManagementElement` (PascalCase dengan prefix `define` dan suffix `Element`)
-- Selector: `app-remote-user-management-entry` (kebab-case dengan prefix `app-remote-` dan suffix `-entry`)
-- Style attribute: `user-management-styles` (kebab-case tanpa `remote` prefix + `-styles`)
-
-### 4. Edit `package.json`
-
-Update nama project:
-
-```json
-{
-  "name": "nama-remote-baru",
-  "version": "0.0.0"
-}
-```
-
-### 5. Setup & Run
+### 2. Start & Daftarkan di Shell
 
 ```bash
-pnpm setup    # Generate angular.json + install dependencies
-pnpm start    # Start dev server
+cd ../user-management.mfe
+pnpm start    # Dev server ➜ http://localhost:4205
 ```
-
-### 6. Daftarkan di Shell
 
 Edit `apbn.web/public/federation.manifest.json`:
 
 ```json
 {
-  "remotes": [
-    {
-      "remoteName": "remoteNamaRemote",
-      "remoteEntry": "http://localhost:4205/remoteEntry.json",
-      "routePath": "nama-remote",
-      "enableRouting": true
-    }
-  ]
+  "remoteUserManagement": "http://localhost:4205/remoteEntry.json"
 }
 ```
 
 **Selesai!** Shell tidak perlu rebuild — cukup refresh browser.
+
+> Lihat `CLONE_GUIDE.md` untuk penjelasan lengkap termasuk registration IAM dan troubleshooting.
 
 ---
 
@@ -443,7 +390,7 @@ nama-remote-baru/
         ├── app.config.ts       ← ✏️ Edit: Add providers jika perlu
         ├── app.routes.ts       ← ✏️ Edit: Define routes (FLAT)
         ├── features/           ← ✏️ Buat fitur/halaman baru
-        │   ├── component-library-demo/  ← 🎨 Demo UI components (32+ komponen)
+        │   ├── component-library-demo/  ← 🎨 Demo UI components (31+ komponen)
         │   ├── setup-guide/             ← 📖 Panduan setup remote
         │   ├── usage-guide-permission/  ← 🔐 Contoh permission directives
         │   ├── sample-overview/
