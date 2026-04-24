@@ -148,6 +148,7 @@ node clone.js remoteKeuanganDaerah 4206
 Script otomatis mengerjakan:
 - Copy `starter.mfe` → `../user-management.mfe/`
 - Update `remote.config.json`, `package.json`, semua unique names
+- Pastikan file AI guidance ikut tersalin: `.github/agents/keu-ui.agent.md`, `.github/skills/keu-ui/SKILL.md`, `.github/copilot-instructions.md`
 - Reset `app.routes.ts` ke starting point bersih
 - Hapus demo features dan file `clone.js` dari project baru
 - Jalankan `pnpm run setup` (generate `angular.json` + install deps)

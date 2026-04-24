@@ -105,6 +105,9 @@ console.log(`
 function copyDirSync(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.isDirectory() && ['node_modules', 'dist', '.angular', '.git'].includes(entry.name)) {
+      continue;
+    }
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
@@ -118,11 +121,25 @@ function copyDirSync(src, dest) {
 console.log(`  📁 Copying starter.mfe → ${folderName}...`);
 copyDirSync(starterDir, targetDir);
 
-// Remove build artifacts & caches from copy
-for (const dir of ['node_modules', 'dist', '.angular', '.git']) {
-  const p = path.join(targetDir, dir);
-  if (fs.existsSync(p)) {
-    fs.rmSync(p, { recursive: true });
+// Ensure AI guidance assets are always present in cloned project.
+// Some environments may skip hidden folders during copy operations.
+const aiRequiredFiles = [
+  '.github/agents/keu-ui.agent.md',
+  '.github/skills/keu-ui/SKILL.md',
+  '.github/copilot-instructions.md',
+];
+
+for (const rel of aiRequiredFiles) {
+  const srcPath = path.join(starterDir, rel);
+  const destPath = path.join(targetDir, rel);
+  if (!fs.existsSync(srcPath)) {
+    console.warn(`     ⚠️  Missing in starter template: ${rel}`);
+    continue;
+  }
+  if (!fs.existsSync(destPath)) {
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+    fs.copyFileSync(srcPath, destPath);
+    console.log(`     ✅ Restored AI file: ${rel}`);
   }
 }
 
@@ -183,6 +200,16 @@ for (const file of ['clone.js', 'CLONE_GUIDE.md']) {
   if (fs.existsSync(p)) {
     fs.unlinkSync(p);
     console.log(`     🗑️  Removed ${file}`);
+  }
+}
+
+console.log('  🤖 Verifying AI guidance files...');
+for (const rel of aiRequiredFiles) {
+  const p = path.join(targetDir, rel);
+  if (fs.existsSync(p)) {
+    console.log(`     ✅ ${rel}`);
+  } else {
+    console.warn(`     ⚠️  Missing after clone: ${rel}`);
   }
 }
 
