@@ -3,8 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
-import * as keuUi from '@danarakca/keu-ui';
-const { KeuPermissionService } = keuUi as any;
+import { KeuPermissionService } from '@danarakca/keu-ui';
 import { PermissionService } from './core/permissions/permission.service';
 
 export const appConfig: ApplicationConfig = {

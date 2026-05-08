@@ -50,7 +50,3 @@ Thumbs.db
 # Federation
 federation-stats.json
 
-# lock files
-pnpm-lock.yaml
-yarn.lock
-package-lock.json
