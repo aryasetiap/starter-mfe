@@ -55,9 +55,6 @@
             "styles": [
               "src/styles.scss"
             ],
-            "stylePreprocessorOptions": {
-              "includePaths": ["src/styles", "node_modules/@danarakca/keu-ui/src/lib/styles"]
-            },
             "polyfills": [
               "src/polyfills.ts",
               "zone.js",
@@ -74,8 +71,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "12kB",
-                  "maximumError": "20kB"
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
                 }
               ],
               "outputHashing": "all"
