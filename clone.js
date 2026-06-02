@@ -66,6 +66,10 @@ function toKebab(str) {
 const feature = toKebab(remoteName).replace(/^remote-/, ''); // my-feature
 const featurePascal = remoteName.replace(/^remote/, '');      // MyFeature
 const folderName = `${feature}.mfe`;                          // my-feature.mfe
+// camelCase for JS/TS variables (e.g., "myFeature")
+const camelFeature = remoteName.charAt(6).toLowerCase() + remoteName.slice(7);
+// SCREAMING_SNAKE_CASE for shell env vars (e.g., "MY_FEATURE")
+const snakeFeature = feature.replace(/-/g, '_').toUpperCase();
 
 // ─── Validate ───────────────────────────────────────────────
 
@@ -184,6 +188,38 @@ for (const rel of filesToPatch) {
   const patched = original
     .replaceAll('Starter', featurePascal)
     .replaceAll('starter', feature);
+
+  if (patched !== original) {
+    fs.writeFileSync(filePath, patched);
+    console.log(`     ✅ ${rel}`);
+  }
+}
+
+// ─── Step 4b: Patch deployment & environment files ──────────
+
+console.log('  🔄 Patching deployment & environment files...');
+
+const deployFilesToPatch = [
+  'src/environments/environment.ts',
+  'src/environments/environment.prod.ts',
+  'deployment/env.template.js',
+  'deployment/docker-entrypoint.sh',
+  'Dockerfile',
+];
+
+for (const rel of deployFilesToPatch) {
+  const filePath = path.join(targetDir, rel);
+  if (!fs.existsSync(filePath)) {
+    console.warn(`     ⚠️  Not found: ${rel}`);
+    continue;
+  }
+  const original = fs.readFileSync(filePath, 'utf8');
+  // Order matters: replace compound tokens before simple ones
+  const patched = original
+    .replaceAll('starterApiUrl', `${camelFeature}ApiUrl`)      // JS/TS vars
+    .replaceAll('STARTER_API_URL', `${snakeFeature}_API_URL`)  // shell vars
+    .replaceAll('Starter', featurePascal)                      // display text
+    .replaceAll('remote-starter', `remote-${feature}`);        // Dockerfile path
 
   if (patched !== original) {
     fs.writeFileSync(filePath, patched);

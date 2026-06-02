@@ -39,6 +39,11 @@ RUN apk add --no-cache dumb-init gettext
 # Copy custom nginx configuration
 COPY nginx.conf /etc/nginx/nginx.conf
 
+# Copy deployment scripts and templates
+COPY deployment/docker-entrypoint.sh /docker-entrypoint.sh
+COPY deployment/env.template.js /etc/nginx/env.template.js
+RUN chmod +x /docker-entrypoint.sh
+
 # Copy built application from builder stage
 # Angular 20+ with esbuild outputs to dist/remote-starter/browser
 COPY --from=builder /app/dist/remote-starter/browser /usr/share/nginx/html
@@ -49,13 +54,14 @@ COPY --from=builder /app/dist/remote-starter/browser /usr/share/nginx/html
 RUN STYLES=$(find /usr/share/nginx/html -maxdepth 1 -name 'styles-*.css' | head -1) && \
     if [ -n "$STYLES" ]; then cp "$STYLES" /usr/share/nginx/html/styles.css; fi
 
-# Set permissions for non-root nginx user
-RUN chown -R nginx:nginx /usr/share/nginx/html && \
-    chown -R nginx:nginx /var/cache/nginx && \
-    chown -R nginx:nginx /var/log/nginx && \
-    chown -R nginx:nginx /etc/nginx/conf.d && \
+# Allow OpenShift arbitrary UID to read and write runtime directories.
+RUN touch /usr/share/nginx/html/env.js && \
+    chgrp -R root /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx /tmp && \
+    chmod -R g+rwX /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx /tmp && \
     touch /var/run/nginx.pid && \
-    chown -R nginx:nginx /var/run/nginx.pid
+    chgrp root /var/run/nginx.pid && \
+    chmod g+rw /var/run/nginx.pid && \
+    chmod g+rx /docker-entrypoint.sh
 
 # Switch to non-root user
 USER nginx
@@ -67,8 +73,8 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget --quiet --tries=1 --spider http://localhost:8080/ || exit 1
 
-# Use dumb-init to handle signals properly
-ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+# Use docker-entrypoint.sh to inject runtime environment variables
+ENTRYPOINT ["/docker-entrypoint.sh"]
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]

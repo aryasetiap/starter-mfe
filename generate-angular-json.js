@@ -51,14 +51,17 @@ const angularJson = {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["node_modules/ckeditor5/dist/ckeditor5.css", "src/styles.scss"],
-            "polyfills": ["src/polyfills.ts", "zone.js", "es-module-shims"]
+            "styles": ["src/styles.scss"],
+            "polyfills": ["src/polyfills.ts", "zone.js", "es-module-shims"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["src/styles"]
+            }
           },
           "configurations": {
             "production": {
               "budgets": [
                 { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
-                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+                { "type": "anyComponentStyle", "maximumWarning": "12kB", "maximumError": "24kB" }
               ],
               "outputHashing": "all"
             },

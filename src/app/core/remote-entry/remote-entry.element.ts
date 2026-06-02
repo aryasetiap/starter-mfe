@@ -4,6 +4,7 @@ import { LocationStrategy } from '@angular/common';
 import { RemoteEntryComponent } from './remote-entry.component';
 import { SilentLocationStrategy } from './silent-location-strategy';
 import { appConfig } from '../../app.config';
+import { loadRuntimeEnvironment } from '../../../runtime/load-runtime-env';
 
 /**
  * Each remote uses a UNIQUE element name and define function
@@ -49,6 +50,8 @@ export async function defineRemoteStarterElement() {
   if (initialized || customElements.get(ELEMENT_NAME)) {
     return;
   }
+
+  await loadRuntimeEnvironment();
 
   // Must be set before createApplication() triggers Angular service instantiation.
   // When loaded via Native Federation in the shell, the remote's polyfills bundle

@@ -1328,6 +1328,1806 @@ export interface PagedApiResponse<T> extends ApiResponse<T[]> {
 }
 ```
 
+---
+
+### Hero List Page Pattern (PRODUCTION PROVEN — from pr-dx.mfe `loan-list`)
+
+**Gunakan pattern ini untuk semua halaman list baru.** Ini adalah template resmi yang wajib diikuti.
+
+**Struktur visual:**
+```
+┌─────────────────────────────────────────────────┐
+│  HERO HEADER (gradient navy→blue)               │
+│  ┌──────┐  Title                   [Refresh]   │
+│  │ icon │  Subtitle                             │
+│  └──────┘                                       │
+│  ──────────────────────────────────────────── │
+│  TOTAL: 120  │  ACTIVE: 80  │  ...  │  CLOSED: 5│
+└─────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────┐
+│  DETAIL SHELL (white card, border bottom-only)  │
+│  [Tabs: Semua | Active | ...] [   Search   ]    │
+│  ┌─────────────────────────────────────────┐    │
+│  │  TABLE-WELL (gray bg, inset shadow)     │    │
+│  │  ┌──────────────────────────────────┐   │    │
+│  │  │  keu-table (server-side paging)  │   │    │
+│  │  └──────────────────────────────────┘   │    │
+│  └─────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────┘
+```
+
+**Fitur wajib pattern ini:**
+- `detail-stack` wrapper dengan `drop-shadow` filter
+- Hero banner gradien dark blue dengan icon, judul, subtitle, tombol refresh
+- Stats strip di bawah banner (total + per-status)
+- `keu-tabs variant="boxed"` untuk filter status
+- `keu-input` dengan search + clear di sisi kanan toolbar
+- `keu-table` dengan `serverSide=true`, `headerVariant="primary"`, pagination server-side
+- Custom cell templates via `keuCell`
+- `keu-chip` untuk kolom status
+- `keu-tooltip` + `keu-button size="xs" iconOnly` untuk kolom aksi
+- Error banner inline di atas tabel
+- Empty state custom dengan `keuTableEmpty`
+
+#### TypeScript Component
+
+```typescript
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  KeuButtonComponent,
+  KeuCellDirective,
+  KeuChipComponent,
+  KeuIconComponent,
+  KeuInputComponent,
+  KeuTableComponent,
+  KeuTableEmptyDirective,
+  KeuTabsComponent,
+  KeuTooltipComponent,
+} from '@danarakca/keu-ui';
+import type { KeuTabItem } from '@danarakca/keu-ui';
+import { finalize } from 'rxjs/operators';
+import { MyApiService } from '../../../core/services/my-api.service';
+import { MyItem, MyStatusFilter, MyStatusSummary } from '../../../core/models/my-item.model';
+
+type SortDirection = 'asc' | 'desc' | null;
+
+@Component({
+  selector: 'app-item-list',
+  standalone: true,
+  imports: [
+    FormsModule,
+    KeuButtonComponent,
+    KeuChipComponent,
+    KeuIconComponent,
+    KeuInputComponent,
+    KeuTableComponent,
+    KeuCellDirective,
+    KeuTableEmptyDirective,
+    KeuTabsComponent,
+    KeuTooltipComponent,
+  ],
+  templateUrl: './item-list.component.html',
+  styleUrl: './item-list.component.scss',
+})
+export class ItemListComponent implements OnInit {
+  private readonly api = inject(MyApiService);
+  private readonly router = inject(Router);
+
+  // Status tabs — sesuaikan dengan domain Anda
+  readonly statusTabs: KeuTabItem[] = [
+    { label: 'Semua', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+  ];
+
+  // State signals
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+  readonly items = signal<MyItem[]>([]);
+
+  // Filter & pagination signals
+  readonly searchDraft = signal('');
+  readonly searchText = signal('');
+  readonly statusFilter = signal<MyStatusFilter>('all');
+  readonly pageNumber = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
+
+  // Sort signals
+  readonly sortColumn = signal<string | null>(null);
+  readonly sortDir = signal<SortDirection>(null);
+
+  // Summary stats (untuk hero stats strip)
+  readonly summary = signal<MyStatusSummary>({ total: 0, active: 0, inactive: 0 });
+
+  // Definisi kolom tabel
+  readonly columns = [
+    { key: 'name', header: 'Nama', sortable: true },
+    { key: 'category', header: 'Kategori', sortable: true, width: '160px' },
+    { key: 'date', header: 'Tanggal', sortable: true, width: '130px' },
+    { key: 'status', header: 'Status', width: '110px' },
+    { key: 'actions', header: '', align: 'center' as const, width: '80px' },
+  ];
+
+  ngOnInit(): void {
+    this.loadItems();
+    this.loadSummary();
+  }
+
+  loadSummary(): void {
+    this.api.getSummary().subscribe({
+      next: (data) => this.summary.set(data),
+      error: () => {},
+    });
+  }
+
+  loadItems(): void {
+    this.loading.set(true);
+    this.errorMessage.set('');
+    const selectedStatus = this.statusFilter();
+
+    this.api
+      .getItems({
+        pageNumber: this.pageNumber(),
+        pageSize: this.pageSize(),
+        searchText: this.searchText() || undefined,
+        status: selectedStatus === 'all' ? undefined : selectedStatus,
+        sortField: this.sortColumn() || undefined,
+        sortDirection: this.sortDir() || undefined,
+      })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          this.items.set(result.items);
+          this.totalCount.set(result.totalCount);
+        },
+        error: (error) => {
+          const fallback = 'Gagal mengambil data. Silakan coba lagi.';
+          this.errorMessage.set(error?.error?.message || fallback);
+          this.items.set([]);
+          this.totalCount.set(0);
+        },
+      });
+  }
+
+  applySearch(): void {
+    this.pageNumber.set(1);
+    this.searchText.set(this.searchDraft().trim());
+    this.loadItems();
+  }
+
+  clearFilters(): void {
+    this.searchDraft.set('');
+    this.searchText.set('');
+    this.statusFilter.set('all');
+    this.sortColumn.set(null);
+    this.sortDir.set(null);
+    this.pageNumber.set(1);
+    this.loadItems();
+  }
+
+  onTabChange(tabId: string): void {
+    this.statusFilter.set(tabId as MyStatusFilter);
+    this.pageNumber.set(1);
+    this.loadItems();
+  }
+
+  onSortChange(event: { column: string; direction: SortDirection }): void {
+    this.sortColumn.set(event.direction ? event.column : null);
+    this.sortDir.set(event.direction);
+    this.pageNumber.set(1);
+    this.loadItems();
+  }
+
+  onTablePageChange(event: { page: number; pageSize: number }): void {
+    this.pageNumber.set(event.page);
+    this.pageSize.set(event.pageSize);
+    this.loadItems();
+  }
+
+  // Helper: navigasi ke detail
+  viewItem(item: MyItem): void {
+    this.router.navigate(['detail', item.uuid]);
+  }
+
+  // Helper: format status chip
+  getStatusVariant(status: string): 'success' | 'accent' | 'danger' | 'default' {
+    const map: Record<string, 'success' | 'accent' | 'danger' | 'default'> = {
+      active: 'success',
+      expiring: 'accent',
+      inactive: 'danger',
+    };
+    return map[status] ?? 'default';
+  }
+
+  // Helper: format tanggal ke id-ID
+  formatDate(value: string | null): string {
+    if (!value) return '-';
+    return new Date(value).toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  // Helper: format angka dengan separator ribuan
+  formatNumber(value: number | null, currency?: string | null): string {
+    if (value === null || value === undefined) return '-';
+    const formatted = new Intl.NumberFormat('id-ID', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(value);
+    return currency ? `${currency} ${formatted}` : formatted;
+  }
+}
+```
+
+#### Model Wajib
+
+```typescript
+// my-item.model.ts
+export type MyStatusFilter = 'all' | 'active' | 'inactive';
+
+export interface MyStatusSummary {
+  total: number;
+  active: number;
+  inactive: number;
+}
+
+export interface MyItem {
+  uuid: string;
+  name: string;
+  category: string;
+  date: string | null;
+  status: string;
+  // ... tambahkan field sesuai domain
+}
+```
+
+#### HTML Template
+
+```html
+<div class="item-list">
+  <div class="detail-stack">
+
+    <!-- HERO HEADER -->
+    <div class="hero-header">
+      <div class="hero-header__top">
+        <div class="hero-icon-wrapper">
+          <!-- Ganti dengan icon yang relevan untuk domain Anda -->
+          <keu-icon name="database" [size]="28" color="white"></keu-icon>
+        </div>
+        <div class="hero-header__title-group">
+          <h1 class="hero-title">Judul Halaman</h1>
+          <p class="hero-subtitle">Deskripsi singkat tujuan halaman ini</p>
+        </div>
+        <div class="hero-header__actions">
+          <keu-button variant="neutral-outline" class="btn-hero-action" leadingIcon="refresh"
+            [loading]="loading()" (clicked)="loadItems()">
+            Refresh
+          </keu-button>
+        </div>
+      </div>
+
+      <!-- Stats strip — sesuaikan label & nilai dengan domain -->
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat__label">TOTAL</span>
+          <span class="hero-stat__value">{{ summary().total }}</span>
+        </div>
+        <div class="hero-stat__divider"></div>
+        <div class="hero-stat">
+          <span class="hero-stat__label">ACTIVE</span>
+          <span class="hero-stat__value hero-stat__value--success">{{ summary().active }}</span>
+        </div>
+        <div class="hero-stat__divider"></div>
+        <div class="hero-stat">
+          <span class="hero-stat__label">INACTIVE</span>
+          <span class="hero-stat__value hero-stat__value--danger">{{ summary().inactive }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-shell">
+      <!-- Toolbar Row -->
+      <div class="toolbar-row">
+        <keu-tabs [tabs]="statusTabs" [activeTab]="statusFilter()" variant="boxed"
+          (tabChange)="onTabChange($event)"></keu-tabs>
+        <div class="toolbar-right">
+          <keu-input [ngModel]="searchDraft()" placeholder="Cari" leadingIcon="search"
+            [clearable]="true" (ngModelChange)="searchDraft.set($event)"
+            (keyup.enter)="applySearch()" (cleared)="clearFilters()"></keu-input>
+        </div>
+      </div>
+
+      <div class="table-well">
+
+        @if (errorMessage()) {
+          <div class="item-list__error">{{ errorMessage() }}</div>
+        }
+
+        <div class="table-wrapper">
+          <keu-table
+            [columns]="columns"
+            [data]="items()"
+            [loading]="loading()"
+            [hoverable]="true"
+            [headerVariant]="'primary'"
+            [paginated]="true"
+            [serverSide]="true"
+            [totalCount]="totalCount()"
+            [currentPage]="pageNumber()"
+            [pageSize]="pageSize()"
+            [pageSizes]="[10, 25, 50]"
+            [emptyText]="'Data belum tersedia'"
+            (sortChange)="onSortChange($event)"
+            (pageChange)="onTablePageChange($event)">
+
+            <!-- Kolom nama — bisa jadi 2-line (primary + secondary) -->
+            <ng-template keuCell="name" let-row="row">
+              <div class="item-id">
+                <span class="item-id__primary">{{ row.name }}</span>
+                <span class="item-id__secondary">{{ row.category }}</span>
+              </div>
+            </ng-template>
+
+            <!-- Kolom tanggal -->
+            <ng-template keuCell="date" let-row="row">
+              <span>{{ formatDate(row.date) }}</span>
+            </ng-template>
+
+            <!-- Kolom status — selalu pakai keu-chip -->
+            <ng-template keuCell="status" let-row="row">
+              <keu-chip [variant]="getStatusVariant(row.status)" size="xs">
+                {{ row.status }}
+              </keu-chip>
+            </ng-template>
+
+            <!-- Kolom aksi — icon button dengan tooltip -->
+            <ng-template keuCell="actions" let-row="row">
+              <div style="display: flex; justify-content: center;">
+                <keu-tooltip [text]="'Lihat Detail ' + row.name" position="top">
+                  <keu-button variant="primary-tinted" size="xs" [iconOnly]="true"
+                    leadingIcon="eye" (clicked)="viewItem(row); $event.stopPropagation()">
+                  </keu-button>
+                </keu-tooltip>
+              </div>
+            </ng-template>
+
+            <!-- Empty state -->
+            <ng-template keuTableEmpty>
+              <div class="empty-state">
+                <keu-icon name="inbox" [size]="48" color="#bfbfbf"></keu-icon>
+                <p>Belum ada data tersedia.</p>
+                <keu-button variant="primary" leadingIcon="refresh" (clicked)="loadItems()">
+                  Muat Ulang
+                </keu-button>
+              </div>
+            </ng-template>
+          </keu-table>
+        </div>
+
+      </div><!-- end table-well -->
+    </div><!-- end detail-shell -->
+  </div><!-- end detail-stack -->
+</div>
+```
+
+#### SCSS Styles (COPY & PASTE — ganti prefix `.item-list` sesuai nama fitur)
+
+```scss
+@use 'index' as *;
+
+// ─── Page container ───────────────────────────────────────────
+.item-list {
+  padding: 1rem;
+  min-height: 100vh;
+  background: $bg-page;
+}
+
+// ─── Drop-shadow wrapper ──────────────────────────────────────
+.detail-stack {
+  filter: drop-shadow(0 10px 24px rgba(#1a2e5a, 0.14));
+}
+
+// ─── Hero Header ──────────────────────────────────────────────
+.hero-header {
+  position: relative;
+  background: linear-gradient(135deg, $keu-navy 0%, $keu-blue 100%);
+  border-radius: $radius-xl $radius-xl 0 0;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(255,255,255,0.08) 0%, transparent 35%),
+      radial-gradient(circle at 90% 80%, rgba($keu-gold, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba($keu-blue-light,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+.hero-header__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px 12px;
+  flex-wrap: wrap;
+}
+
+.hero-icon-wrapper {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: $keu-gold;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba($keu-gold, 0.25);
+    z-index: 2;
+  }
+}
+
+.hero-header__title-group { flex: 1; min-width: 0; }
+
+.hero-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 2px;
+  letter-spacing: -0.01em;
+}
+
+.hero-subtitle {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.75);
+  margin: 0;
+  font-weight: 400;
+}
+
+.hero-header__actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0.5rem;
+
+  ::ng-deep .btn-hero-action .keu-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #ffffff;
+    border-radius: 20px;
+    font-weight: 600;
+    padding: 0 16px;
+
+    &:hover {
+      background: rgba(255,255,255,0.22);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    &:disabled {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.4);
+    }
+
+    .keu-btn__icon svg path,
+    .keu-btn__icon svg rect,
+    .keu-btn__icon svg polyline,
+    .keu-btn__icon svg circle,
+    .keu-btn__icon svg line { stroke: currentColor; }
+  }
+}
+
+// ─── Hero Stats Strip ─────────────────────────────────────────
+.hero-stats {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 18px 0 0;
+
+  &__label {
+    font-size: 0.61rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.65);
+    text-transform: uppercase;
+  }
+
+  &__value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+
+    &--gold   { color: $keu-gold; }
+    &--success { color: #4caf50; }
+    &--accent  { color: #ff7043; }
+    &--danger  { color: $color-danger; }
+  }
+
+  &__divider {
+    width: 1px;
+    height: 30px;
+    background: rgba(255,255,255,0.2);
+    margin: 0 18px 0 0;
+    flex-shrink: 0;
+  }
+}
+
+// ─── Detail Shell (white area) ────────────────────────────────
+.detail-shell {
+  background: #fff;
+  border: 1px solid $color-border;
+  border-top: none;
+  border-radius: 0 0 $radius-xl $radius-xl;
+  overflow: hidden;
+  padding-top: 8px;
+}
+
+// ─── Toolbar Row ──────────────────────────────────────────────
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 20px;
+  flex-wrap: wrap;
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+
+    keu-input {
+      min-width: 260px;
+      max-width: 340px;
+    }
+  }
+}
+
+// ─── Table Well ───────────────────────────────────────────────
+.table-well {
+  margin: 0 20px 20px;
+  background: #f3f4f6;
+  border-radius: $radius-lg;
+  border: 1px solid #d1d5db;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.table-wrapper {
+  padding: 16px;
+}
+
+// ─── Error banner ─────────────────────────────────────────────
+.item-list__error {
+  margin: 16px 16px 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: $radius-sm;
+  border: 1px solid rgba($color-danger, 0.35);
+  background: $color-danger-bg;
+  color: $color-danger;
+  font-weight: 600;
+}
+
+// ─── Two-line identifier cell ─────────────────────────────────
+.item-id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &__primary {
+    font-weight: 600;
+    color: $keu-blue;
+  }
+
+  &__secondary {
+    color: $color-text-secondary;
+    font-size: 0.76rem;
+  }
+}
+
+// ─── Number cell ──────────────────────────────────────────────
+.number-cell {
+  font-variant-numeric: tabular-nums;
+  color: $color-text-primary;
+}
+
+// ─── Empty state ──────────────────────────────────────────────
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1rem;
+
+  p { color: $color-text-muted; margin: 0; }
+}
+
+// ─── Responsive ───────────────────────────────────────────────
+@media (max-width: 768px) {
+  .item-list { padding: 0.85rem; }
+
+  .toolbar-row {
+    flex-direction: column;
+    align-items: stretch;
+
+    .toolbar-right { justify-content: flex-start; }
+  }
+}
+```
+
+#### Checklist saat membuat list page baru
+
+- [ ] Salin SCSS di atas, ganti prefix `.item-list` → `.nama-fitur-list`
+- [ ] Tentukan status tabs sesuai domain (misal: `all | draft | published | archived`)
+- [ ] Buat `MyStatusSummary` model dengan field yang sama dengan stats strip
+- [ ] Definisikan `columns[]` — kolom terakhir selalu `actions` dengan `align: 'center'`
+- [ ] Gunakan `serverSide=true` pada `keu-table` jika data dari API (paging server-side)
+- [ ] Gunakan `serverSide=false` jika data sudah diload semua (paging client-side)
+- [ ] Setiap kolom status → `keu-chip` dengan `getStatusVariant()` helper
+- [ ] Kolom angka → class `number-cell` + `formatNumber()` helper
+- [ ] Kolom tanggal → `formatDate()` dengan locale `id-ID`
+- [ ] Kolom aksi → `keu-tooltip` + `keu-button size="xs" iconOnly`
+- [ ] Icon pada hero → pilih dari Tabler Icons yang relevan
+
+---
+
+### Hero Detail Page Pattern (PRODUCTION PROVEN — from pr-dx.mfe `loan-detail`)
+
+**Gunakan pattern ini untuk semua halaman detail/view baru.** Template resmi wajib diikuti.
+
+**Struktur visual:**
+```
+┌─────────────────────────────────────────────────────────┐
+│  HERO HEADER (gradient navy→blue)                       │
+│  [← Kembali] Halaman > Detail #ID            [STATUS]  │
+│  ─────────────────────────────────────────────────────  │
+│  [icon]  Judul / Nama Entitas                           │
+│          Subtitle / meta info                           │
+│  ─────────────────────────────────────────────────────  │
+│  FIELD 1: nilai  │  FIELD 2: nilai  │  FIELD 3: nilai  │
+└─────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│  DETAIL SHELL (white card)                              │
+│  [Tab: Informasi]  [Tab: Daftar Sub]                    │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │  TAB CONTENT WELL (gray inset)                   │   │
+│  │  ┌──────────────────────────────────────────┐   │   │
+│  │  │  Progress Card (keu-progress-bar)        │   │   │
+│  │  └──────────────────────────────────────────┘   │   │
+│  │  ┌─────────────────┐ ┌───────────────────────┐  │   │
+│  │  │  Info Card (L)  │ │  Info Card (R)        │  │   │
+│  │  └─────────────────┘ └───────────────────────┘  │   │
+│  │  ┌──────────────────────────────────────────┐   │   │
+│  │  │  Financial Grid (fin-grid 4-col)         │   │   │
+│  │  └──────────────────────────────────────────┘   │   │
+│  │  ┌───┐ ┌───┐ ┌───┐ ┌───┐  Mini Cards           │   │
+│  │  └───┘ └───┘ └───┘ └───┘                        │   │
+│  └──────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────┘
+```
+
+**Fitur wajib pattern ini:**
+- Loading state + Error state screen sebelum main content (`@if` guard)
+- Breadcrumb row di hero: back button pill + path teks + status chip kanan
+- Hero main: icon wrapper + title + subtitle
+- Hero stats strip (key metadata highlight)
+- `keu-tabs variant="boxed"` untuk navigasi tab konten
+- `tab-content-well` sebagai container inset abu-abu untuk konten tab
+- **Info card** dengan header (icon wrap + uppercase title) dan body fields
+- **`field-pair`** layout 2-kolom untuk field label-value
+- **`fin-grid`** 4-kolom untuk metrik keuangan/angka penting
+- **`mini-cards`** grid 4-kolom untuk info tambahan di bawah
+- Tab ke-2 (opsional): `keu-table` untuk sub-list data terkait
+
+#### TypeScript Component
+
+```typescript
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  KeuButtonComponent,
+  KeuChipComponent,
+  KeuColumnDef,
+  KeuCellDirective,
+  KeuIconComponent,
+  KeuProgressBarComponent,
+  KeuTableComponent,
+  KeuTabsComponent,
+  KeuTabItem,
+  KeuTimelineComponent,
+  KeuTimelineItemComponent,
+  KeuTooltipComponent,
+} from '@danarakca/keu-ui';
+import { MyApiService } from '../../../core/services/my-api.service';
+import { MyItem, MySubItem } from '../../../core/models/my-item.model';
+
+@Component({
+  selector: 'app-item-detail',
+  standalone: true,
+  imports: [
+    DecimalPipe,
+    KeuButtonComponent,
+    KeuCellDirective,
+    KeuChipComponent,
+    KeuIconComponent,
+    KeuProgressBarComponent,
+    KeuTableComponent,
+    KeuTabsComponent,
+    KeuTimelineComponent,
+    KeuTimelineItemComponent,
+    KeuTooltipComponent,
+  ],
+  templateUrl: './item-detail.component.html',
+  styleUrl: './item-detail.component.scss',
+})
+export class ItemDetailComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly api = inject(MyApiService);
+
+  // Loading & error
+  readonly loading = signal(true);
+  readonly errorMessage = signal('');
+  readonly item = signal<MyItem | null>(null);
+
+  // Tabs — sesuaikan dengan domain
+  readonly tabs: KeuTabItem[] = [
+    { label: 'Informasi Umum', value: 'informasi', icon: 'info-circle' },
+    { label: 'Daftar Sub Item',  value: 'sub',       icon: 'list' },
+  ];
+  readonly activeTab = signal('informasi');
+
+  // Sub-list (lazy loaded on tab switch)
+  readonly subItems = signal<MySubItem[]>([]);
+  readonly subLoading = signal(false);
+  readonly subError = signal('');
+
+  // Kolom tabel sub-list
+  readonly subColumns: KeuColumnDef[] = [
+    { key: 'name',    header: 'Nama' },
+    { key: 'status',  header: 'Status', width: '110px' },
+    { key: 'amount',  header: 'Nilai', align: 'right' },
+    { key: 'date',    header: 'Tanggal', width: '120px' },
+    { key: 'actions', header: '', sortable: false, width: '60px', align: 'center' },
+  ];
+
+  ngOnInit(): void {
+    const uuid = this.route.snapshot.paramMap.get('uuid');
+    if (!uuid) {
+      this.router.navigate(['../'], { relativeTo: this.route });
+      return;
+    }
+    this.api.getItemByUuid(uuid).subscribe({
+      next: (data) => { this.item.set(data); this.loading.set(false); },
+      error: (error) => {
+        this.errorMessage.set(error?.error?.message || 'Gagal mengambil data.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  onTabChange(value: string): void {
+    this.activeTab.set(value);
+    // Lazy load sub-items hanya saat tab pertama kali dibuka
+    if (value === 'sub' && this.subItems().length === 0 && !this.subLoading()) {
+      this.loadSubItems();
+    }
+  }
+
+  private loadSubItems(): void {
+    const it = this.item();
+    if (!it) return;
+    this.subLoading.set(true);
+    this.subError.set('');
+    this.api.getSubItems(it.id).subscribe({
+      next: (data) => { this.subItems.set(data); this.subLoading.set(false); },
+      error: () => { this.subError.set('Gagal memuat data.'); this.subLoading.set(false); },
+    });
+  }
+
+  goBack(): void {
+    this.router.navigate(['../'], { relativeTo: this.route });
+  }
+
+  viewSubItem(sub: MySubItem): void {
+    this.router.navigate(['sub', sub.uuid], { relativeTo: this.route });
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────
+  getStatusVariant(status: string): 'success' | 'accent' | 'danger' | 'default' {
+    const map: Record<string, 'success' | 'accent' | 'danger' | 'default'> = {
+      active: 'success',
+      expiring: 'accent',
+      closed: 'danger',
+      inactive: 'danger',
+    };
+    return map[status?.toLowerCase()] ?? 'default';
+  }
+
+  formatDate(value: string | null): string {
+    if (!value) return '-';
+    return new Date(value).toLocaleDateString('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric',
+    });
+  }
+
+  formatNumber(value: number | null, currency?: string | null): string {
+    if (value === null || value === undefined) return '-';
+    const formatted = new Intl.NumberFormat('id-ID', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
+    return currency ? `${currency} ${formatted}` : formatted;
+  }
+
+  // ── Computed signals untuk KPI header ────────────────────────
+
+  /** Persentase progress (0–100), sesuaikan dengan field domain */
+  readonly progressPercent = computed(() => {
+    const it = this.item();
+    if (!it?.totalAmount || !it?.usedAmount) return 0;
+    return Math.min(100, (it.usedAmount / it.totalAmount) * 100);
+  });
+
+  /** Sisa waktu, contoh: "~3 Tahun 2 Bln" */
+  readonly remainingTime = computed(() => {
+    const it = this.item();
+    if (!it?.endDate) return null;
+    const today = new Date();
+    const end = new Date(it.endDate);
+    if (end <= today) return 'Selesai';
+    const months = (end.getFullYear() - today.getFullYear()) * 12 + (end.getMonth() - today.getMonth());
+    const years = Math.floor(months / 12);
+    const rem = months % 12;
+    if (years === 0) return `~${rem} Bln`;
+    if (rem === 0) return `~${years} Tahun`;
+    return `~${years} Tahun ${rem} Bln`;
+  });
+}
+```
+
+#### HTML Template
+
+```html
+<div class="detail-page">
+
+  <!-- LOADING STATE -->
+  @if (loading()) {
+  <div class="state-screen">
+    <div class="state-screen__spinner">
+      <keu-icon name="loader-2" [size]="40" color="#275ea8"></keu-icon>
+    </div>
+    <p class="state-screen__label">Memuat data...</p>
+  </div>
+  }
+
+  <!-- ERROR STATE -->
+  @if (errorMessage() && !loading()) {
+  <div class="state-screen state-screen--error">
+    <keu-icon name="alert-circle" [size]="48" color="#ff4d4f"></keu-icon>
+    <p class="state-screen__label">{{ errorMessage() }}</p>
+    <keu-button variant="primary-outline" size="sm" leadingIcon="arrow-left" (clicked)="goBack()">
+      Kembali
+    </keu-button>
+  </div>
+  }
+
+  <!-- MAIN CONTENT — render hanya setelah data tersedia -->
+  @if (item() && !loading()) {
+
+  <div class="detail-stack">
+    <!-- ═══════════ HERO HEADER ═══════════ -->
+    <div class="hero-header">
+
+      <!-- Breadcrumb Row -->
+      <div class="hero-breadcrumb">
+        <button class="back-btn" type="button" (click)="goBack()">
+          <keu-icon name="chevron-left" [size]="14" color="rgba(255,255,255,0.75)"></keu-icon>
+          <span>Kembali</span>
+        </button>
+        <div class="breadcrumb-path">
+          <span class="bc-item bc-item--link" (click)="goBack()">Daftar Data</span>
+          <keu-icon name="chevron-right" [size]="12" color="rgba(255,255,255,0.35)"></keu-icon>
+          <span class="bc-item bc-item--current">{{ item()!.name }}</span>
+        </div>
+        <div class="hero-breadcrumb__status">
+          <!-- Status chip di pojok kanan breadcrumb -->
+          <keu-chip [variant]="getStatusVariant(item()!.status)" size="sm">
+            {{ item()!.status }}
+          </keu-chip>
+        </div>
+      </div>
+
+      <!-- Hero Main: Icon + Title + Subtitle -->
+      <div class="hero-main">
+        <div class="hero-icon-wrapper">
+          <!-- Ganti icon sesuai domain -->
+          <keu-icon name="file-analytics" [size]="28" color="white"></keu-icon>
+        </div>
+        <div class="hero-main__identity">
+          <div class="hero-title-row">
+            <h1 class="hero-title">{{ item()!.name }}</h1>
+          </div>
+          <p class="hero-subtitle">{{ item()!.description }}</p>
+        </div>
+      </div>
+
+      <!-- Hero Stats Strip — tampilkan key metadata -->
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat__label">KATEGORI</span>
+          <span class="hero-stat__value">{{ item()!.category }}</span>
+        </div>
+        <div class="hero-stat__divider"></div>
+        <div class="hero-stat">
+          <span class="hero-stat__label">TOTAL NILAI</span>
+          <span class="hero-stat__value hero-stat__value--gold">
+            {{ formatNumber(item()!.totalAmount) }}
+          </span>
+        </div>
+        @if (remainingTime()) {
+        <div class="hero-stat__divider"></div>
+        <div class="hero-stat">
+          <span class="hero-stat__label">SISA WAKTU</span>
+          <span class="hero-stat__value hero-stat__value--success">{{ remainingTime() }}</span>
+        </div>
+        }
+      </div>
+    </div><!-- end hero-header -->
+
+    <!-- ═══════════ DETAIL SHELL ═══════════ -->
+    <div class="detail-shell">
+
+      <!-- Tab Navigation -->
+      <div class="detail-tabs">
+        <keu-tabs [tabs]="tabs" [activeTab]="activeTab()" variant="boxed"
+          (tabChange)="onTabChange($event)"></keu-tabs>
+      </div>
+
+      <!-- Tab Content Well (inset gray panel) -->
+      <div class="tab-content-well">
+
+        <!-- ── TAB: Informasi Umum ── -->
+        @if (activeTab() === 'informasi') {
+        <div class="detail-body">
+
+          <!-- Progress Card (opsional, hapus jika tidak relevan) -->
+          <div class="progress-card">
+            <div class="progress-card__header">
+              <div>
+                <span class="progress-card__title">PROGRESS PENGGUNAAN</span>
+                <p class="progress-card__sub">
+                  {{ formatNumber(item()!.usedAmount) }} dari {{ formatNumber(item()!.totalAmount) }} telah digunakan
+                </p>
+              </div>
+              <span class="progress-card__pct">
+                {{ progressPercent() | number:'1.2-2' }}<span class="pct-unit">%</span>
+              </span>
+            </div>
+            <keu-progress-bar
+              [value]="progressPercent()"
+              [max]="100"
+              size="md"
+              [variant]="progressPercent() >= 100 ? 'success' : 'accent'"
+              [striped]="true"
+              [animated]="true">
+            </keu-progress-bar>
+            <div class="progress-card__dates">
+              <span>Mulai: <strong>{{ formatDate(item()!.startDate) }}</strong></span>
+              <span>Tutup: <strong>{{ formatDate(item()!.endDate) }}</strong></span>
+            </div>
+          </div>
+
+          <!-- Two-col: Info cards -->
+          <div class="two-col">
+
+            <!-- Info Card Kiri: Informasi Umum -->
+            <div class="info-card">
+              <div class="info-card__header">
+                <div class="info-card__icon-wrap">
+                  <keu-icon name="info-circle" [size]="18" color="#275ea8"></keu-icon>
+                </div>
+                <span class="info-card__title">INFORMASI UMUM</span>
+              </div>
+              <div class="info-card__body">
+                <div class="field-pair">
+                  <div class="field">
+                    <span class="field__label">KODE</span>
+                    <span class="field__value field__value--blue">{{ item()!.code }}</span>
+                  </div>
+                  <div class="field">
+                    <span class="field__label">KATEGORI</span>
+                    <span class="field__value">{{ item()!.category }}</span>
+                  </div>
+                </div>
+                <div class="field field--full">
+                  <span class="field__label">NAMA</span>
+                  <span class="field__value field__value--strong">{{ item()!.name }}</span>
+                </div>
+                <div class="field field--full">
+                  <span class="field__label">DESKRIPSI</span>
+                  <span class="field__value">{{ item()!.description || '—' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Info Card Kanan: Tanggal Penting (pakai keu-timeline) -->
+            <div class="info-card">
+              <div class="info-card__header">
+                <div class="info-card__icon-wrap">
+                  <keu-icon name="calendar-event" [size]="18" color="#275ea8"></keu-icon>
+                </div>
+                <span class="info-card__title">TANGGAL PENTING</span>
+              </div>
+              <div class="info-card__body info-card__body--timeline">
+                <keu-timeline layout="horizontal">
+                  <keu-timeline-item variant="success" icon="pencil" label="DIBUAT">
+                    <span class="tl-date">{{ formatDate(item()!.createdAt) }}</span>
+                  </keu-timeline-item>
+                  <keu-timeline-item variant="success" icon="calendar-check" label="MULAI">
+                    <span class="tl-date">{{ formatDate(item()!.startDate) }}</span>
+                  </keu-timeline-item>
+                  <keu-timeline-item
+                    [variant]="item()!.status === 'closed' ? 'danger' : 'neutral'"
+                    icon="calendar-x"
+                    label="BERAKHIR"
+                    [last]="true">
+                    <span class="tl-date">{{ formatDate(item()!.endDate) }}</span>
+                  </keu-timeline-item>
+                </keu-timeline>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial / Metric Grid (fin-grid 4-col) -->
+          <div class="info-card info-card--wide">
+            <div class="info-card__header">
+              <div class="info-card__icon-wrap">
+                <keu-icon name="currency-dollar" [size]="18" color="#275ea8"></keu-icon>
+              </div>
+              <span class="info-card__title">INFORMASI KEUANGAN</span>
+            </div>
+            <div class="fin-grid">
+              <div class="fin-cell fin-cell--featured">
+                <span class="fin-cell__label">TOTAL NILAI</span>
+                <span class="fin-cell__value fin-cell__value--xl">{{ formatNumber(item()!.totalAmount) }}</span>
+              </div>
+              <div class="fin-cell fin-cell--disbursed">
+                <span class="fin-cell__label">TERPAKAI</span>
+                <span class="fin-cell__value fin-cell__value--green">{{ formatNumber(item()!.usedAmount) }}</span>
+                <span class="fin-cell__badge fin-cell__badge--green">
+                  +{{ progressPercent() | number:'1.2-2' }}%
+                </span>
+              </div>
+              <div class="fin-cell">
+                <span class="fin-cell__label">SISA</span>
+                <span class="fin-cell__value">{{ formatNumber(item()!.remainingAmount) }}</span>
+              </div>
+              <div class="fin-cell fin-cell--outstanding">
+                <span class="fin-cell__label">OUTSTANDING</span>
+                <span class="fin-cell__value fin-cell__value--gold">{{ formatNumber(item()!.outstandingAmount) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Cards (metadata tambahan) -->
+          <div class="mini-cards">
+            <div class="mini-card">
+              <div class="mini-card__icon">
+                <keu-icon name="calendar-event" [size]="20" color="#e65100"></keu-icon>
+              </div>
+              <div class="mini-card__body">
+                <span class="mini-card__label">DURASI</span>
+                <span class="mini-card__value">{{ item()!.duration ?? '—' }}</span>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-card__icon">
+                <keu-icon name="calendar-check" [size]="20" color="#275ea8"></keu-icon>
+              </div>
+              <div class="mini-card__body">
+                <span class="mini-card__label">TERAKHIR DIPERBARUI</span>
+                <span class="mini-card__value">{{ formatDate(item()!.updatedAt) }}</span>
+              </div>
+            </div>
+            <!-- Tambah mini-card lain sesuai domain -->
+          </div>
+
+        </div>
+        } <!-- end informasi tab -->
+
+        <!-- ── TAB: Daftar Sub Item ── -->
+        @if (activeTab() === 'sub') {
+        <div class="detail-body">
+          <div class="subloan-panel">
+
+            @if (subLoading()) {
+            <div class="subloan-state">
+              <keu-icon name="loader-2" [size]="32" color="#275ea8" class="subloan-state__spin"></keu-icon>
+              <span>Memuat data...</span>
+            </div>
+            }
+
+            @if (subError() && !subLoading()) {
+            <div class="subloan-state subloan-state--error">
+              <keu-icon name="alert-circle" [size]="32" color="#ff4d4f"></keu-icon>
+              <span>{{ subError() }}</span>
+            </div>
+            }
+
+            @if (!subLoading() && !subError() && subItems().length === 0) {
+            <div class="subloan-state">
+              <keu-icon name="database-off" [size]="40" color="#9ca3af"></keu-icon>
+              <span>Tidak ada data terkait.</span>
+            </div>
+            }
+
+            @if (!subLoading() && subItems().length > 0) {
+            <div class="subloan-header">
+              <span class="subloan-header__title">DAFTAR SUB ITEM</span>
+              <span class="subloan-header__count">{{ subItems().length }} item</span>
+            </div>
+            <div class="subloan-table-wrap">
+              <keu-table
+                [columns]="subColumns"
+                [data]="subItems()"
+                [loading]="subLoading()"
+                [hoverable]="true"
+                [headerVariant]="'primary'"
+                [emptyText]="'Data belum tersedia'">
+
+                <ng-template keuCell="status" let-row="row">
+                  <keu-chip [variant]="getStatusVariant(row.status)" size="xs">
+                    {{ row.status || 'Unknown' }}
+                  </keu-chip>
+                </ng-template>
+
+                <ng-template keuCell="amount" let-row="row">
+                  <span class="number-cell">{{ formatNumber(row.amount) }}</span>
+                </ng-template>
+
+                <ng-template keuCell="date" let-row="row">
+                  <span>{{ formatDate(row.date) }}</span>
+                </ng-template>
+
+                <ng-template keuCell="actions" let-row="row">
+                  <div style="display: flex; justify-content: center;">
+                    <keu-tooltip [text]="'Lihat Detail ' + row.name" position="top">
+                      <keu-button variant="primary-tinted" size="xs" [iconOnly]="true"
+                        leadingIcon="eye" (clicked)="viewSubItem(row); $event.stopPropagation()">
+                      </keu-button>
+                    </keu-tooltip>
+                  </div>
+                </ng-template>
+              </keu-table>
+            </div>
+            }
+
+          </div>
+        </div>
+        } <!-- end sub tab -->
+
+      </div><!-- end tab-content-well -->
+    </div><!-- end detail-shell -->
+  </div><!-- end detail-stack -->
+
+  } <!-- end @if item() -->
+
+</div>
+```
+
+#### SCSS Styles (COPY & PASTE — ganti prefix `.detail-page` sesuai nama fitur)
+
+```scss
+@use 'index' as *;
+
+// ─── Page container ───────────────────────────────────────────
+.detail-page {
+  padding: 1rem;
+  min-height: 100vh;
+  background: $bg-page;
+}
+
+// ─── Drop-shadow wrapper ──────────────────────────────────────
+.detail-stack {
+  filter: drop-shadow(0 10px 24px rgba($keu-navy, 0.14));
+}
+
+// ─── Loading / Error screen ───────────────────────────────────
+.state-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 60vh;
+  color: $color-text-secondary;
+
+  &__spinner { animation: spin 1s linear infinite; }
+  &__label   { font-size: 0.95rem; margin: 0; }
+  &--error   { color: $color-danger; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+// ─── Hero Header ──────────────────────────────────────────────
+.hero-header {
+  position: relative;
+  background: linear-gradient(135deg, $keu-navy 0%, $keu-blue 100%);
+  border-radius: $radius-xl $radius-xl 0 0;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(255,255,255,0.08) 0%, transparent 35%),
+      radial-gradient(circle at 90% 80%, rgba($keu-gold, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba($keu-blue-light,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+// ─── Breadcrumb row ───────────────────────────────────────────
+.hero-breadcrumb {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  flex-wrap: wrap;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px;
+  color: rgba(255,255,255,0.8);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 12px 4px 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+
+  &:hover { background: rgba(255,255,255,0.12); color: #fff; }
+}
+
+.breadcrumb-path {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bc-item {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.55);
+  white-space: nowrap;
+
+  &--link {
+    cursor: pointer;
+    &:hover { color: rgba(255,255,255,0.85); text-decoration: underline; }
+  }
+  &--current { color: rgba(255,255,255,0.9); font-weight: 600; }
+}
+
+.hero-breadcrumb__status { flex-shrink: 0; margin-left: auto; }
+
+// ─── Hero main row (icon + title) ─────────────────────────────
+.hero-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px 10px;
+  flex-wrap: wrap;
+}
+
+.hero-icon-wrapper {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: $keu-gold;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba($keu-gold, 0.25);
+    z-index: 2;
+  }
+}
+
+.hero-main__identity { flex: 1; min-width: 0; }
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.hero-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.hero-subtitle {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.65);
+  margin: 0;
+  line-height: 1.4;
+}
+
+// ─── Hero Stats Strip ─────────────────────────────────────────
+.hero-stats {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 18px 0 0;
+
+  &__label {
+    font-size: 0.61rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.65);
+    text-transform: uppercase;
+  }
+
+  &__value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+
+    &--gold    { color: $keu-gold; }
+    &--success { color: #4caf50; }
+    &--danger  { color: $color-danger; }
+  }
+
+  &__divider {
+    width: 1px;
+    height: 30px;
+    background: rgba(255,255,255,0.2);
+    margin: 0 18px 0 0;
+    flex-shrink: 0;
+  }
+}
+
+// ─── Detail Shell (white card below banner) ───────────────────
+.detail-shell {
+  background: #fff;
+  border: 1px solid $color-border;
+  border-top: none;
+  border-radius: 0 0 $radius-xl $radius-xl;
+  overflow: hidden;
+  padding-top: 20px;
+}
+
+// ─── Tab Navigation ───────────────────────────────────────────
+.detail-tabs {
+  padding: 0 24px;
+  margin-bottom: 12px;
+}
+
+// ─── Tab Content Well ─────────────────────────────────────────
+.tab-content-well {
+  margin: 0 20px 20px;
+  background: #f3f4f6;
+  border-radius: $radius-lg;
+  border: 1px solid #d1d5db;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);
+}
+
+// ─── Detail body (flex column, gap) ───────────────────────────
+.detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+// ─── Progress Card ────────────────────────────────────────────
+.progress-card {
+  background: #fff;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: 20px 24px;
+  box-shadow: $shadow-card;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  &__title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $color-text-secondary;
+  }
+
+  &__sub {
+    font-size: 0.82rem;
+    color: $color-text-muted;
+    margin: 4px 0 0;
+  }
+
+  &__pct {
+    font-size: 2rem;
+    font-weight: 800;
+    color: $keu-blue;
+    line-height: 1;
+    white-space: nowrap;
+
+    .pct-unit { font-size: 1rem; font-weight: 600; margin-left: 2px; opacity: 0.7; }
+  }
+
+  &__dates {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: $color-text-muted;
+
+    strong { color: $color-text-primary; }
+  }
+}
+
+// ─── Two-column layout ────────────────────────────────────────
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 768px) { grid-template-columns: 1fr; }
+}
+
+// ─── Info Card ────────────────────────────────────────────────
+.info-card {
+  background: #fff;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow-card;
+
+  &--wide { width: 100%; }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background: rgba($keu-blue, 0.03);
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__icon-wrap {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, rgba($keu-blue, 0.14), rgba($keu-blue, 0.06));
+    border: 1px solid rgba($keu-blue, 0.18);
+    border-radius: $radius-md;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba($keu-blue, 0.14), inset 0 1px 0 rgba(255,255,255,0.55);
+  }
+
+  &__title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $keu-blue;
+  }
+
+  &__body {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+.tl-date {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+  font-variant-numeric: tabular-nums;
+}
+
+// ─── Field pairs ──────────────────────────────────────────────
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  &--full { grid-column: 1 / -1; }
+
+  &__label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+  }
+
+  &__value {
+    font-size: 0.9rem;
+    color: $color-text-primary;
+    font-weight: 500;
+
+    &--blue   { color: $keu-blue; font-weight: 700; font-size: 1rem; }
+    &--strong { font-weight: 600; }
+  }
+}
+
+// ─── Financial Grid (4-col) ───────────────────────────────────
+.fin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 540px) { grid-template-columns: 1fr; }
+}
+
+.fin-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border-right: 1px solid $color-border;
+
+  &:last-child { border-right: none; }
+  &--featured  { background: rgba($keu-blue, 0.03); }
+  &--disbursed { background: rgba($color-success, 0.03); }
+  &--outstanding { background: rgba($keu-gold, 0.04); }
+
+  &__label {
+    font-size: 0.63rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+    line-height: 1.3;
+  }
+
+  &__value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: $color-text-primary;
+    font-variant-numeric: tabular-nums;
+
+    &--xl    { font-size: 1.3rem; color: $keu-blue; }
+    &--green { color: $color-success; }
+    &--gold  { color: $keu-gold-dark; }
+  }
+
+  &__sub { font-size: 0.72rem; color: $color-text-muted; margin-top: 1px; }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 4px;
+
+    &--green { background: rgba($color-success, 0.1); color: $color-success; }
+  }
+}
+
+// ─── Mini Cards (bottom row) ──────────────────────────────────
+.mini-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 480px) { grid-template-columns: 1fr; }
+}
+
+.mini-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: 14px 16px;
+  box-shadow: $shadow-card;
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-md;
+    background: linear-gradient(135deg, rgba($keu-blue, 0.1), rgba($keu-blue, 0.05));
+    border: 1px solid rgba($keu-blue, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+  &__label {
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+  }
+
+  &__value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $color-text-primary;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+}
+
+// ─── Sub-list Panel ───────────────────────────────────────────
+.subloan-panel {
+  background: #fff;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+.subloan-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 56px 24px;
+  color: $color-text-muted;
+  font-size: 0.9rem;
+
+  &--error { color: $color-danger; }
+  &__spin  { animation: spin 1s linear infinite; }
+}
+
+.subloan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid $color-border;
+
+  &__title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $color-text-secondary;
+  }
+
+  &__count {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $keu-blue;
+    background: rgba($keu-blue, 0.08);
+    border-radius: 20px;
+    padding: 2px 10px;
+  }
+}
+
+.subloan-table-wrap {
+  padding: 16px 20px 20px;
+  overflow-x: auto;
+}
+
+// ─── Number cell ──────────────────────────────────────────────
+.number-cell {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: $color-text-primary;
+}
+```
+
+#### Checklist saat membuat detail page baru
+
+- [ ] Salin SCSS di atas, ganti `.detail-page` → `.nama-fitur-detail`
+- [ ] Tentukan field untuk **hero stats strip** (max 4 item yang paling penting)
+- [ ] Tentukan tab — minimal 1 tab "Informasi Umum", tambah tab jika ada sub-list
+- [ ] **Progress card**: hapus jika domain tidak memiliki konsep progress/persentase
+- [ ] **`two-col`**: kiri = info umum (field-pair), kanan = tanggal/timeline atau info lain
+- [ ] **`fin-grid`**: gunakan untuk metrik angka penting (4 kolom). Hapus jika tidak relevan
+- [ ] **`mini-cards`**: info tambahan yang tidak masuk grid keuangan (4 item)
+- [ ] Tab sub-list: lazy load (hanya fetch saat tab pertama kali diklik)
+- [ ] Selalu gunakan `@if (item() && !loading())` guard untuk main content
+- [ ] Loading state: spinner + label teks. Error state: icon + pesan + tombol kembali
+- [ ] `goBack()` menggunakan `router.navigate(['../'], { relativeTo: route })` — bukan path absolut
+- [ ] Icon `keu-timeline`: `pencil` (dibuat), `calendar-check` (mulai/efektif), `calendar-x` (tutup)
+
+---
+
 ## Before You Code
 
 1. Read the target MFE's `remote.config.json` to understand the remote identity
