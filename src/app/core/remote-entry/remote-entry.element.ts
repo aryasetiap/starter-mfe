@@ -46,7 +46,7 @@ function getRemoteBaseUrl(): string {
   return import.meta.url ? new URL('./', import.meta.url).href : '/';
 }
 
-export async function defineRemoteStarterElement() {
+export async function defineRemoteStarterElement(options?: { basePath?: string; routePath?: string }) {
   if (initialized || customElements.get(ELEMENT_NAME)) {
     return;
   }
@@ -80,15 +80,57 @@ export async function defineRemoteStarterElement() {
     }
   }
 
-  // Detect base path from the shell's URL (e.g. /dashboard, /iam, /starter)
-  const segments = window.location.pathname.split('/').filter(Boolean);
-  const basePath = '/' + (segments[0] || '');
+  let basePath = '';
 
-  // Detect initial sub-path (e.g. /starter/overview → /overview)
-  const subPath = '/' + segments.slice(1).join('/') || '/';
+
+  let subPath = '';
+
+
+
+  if (options?.basePath) {
+
+
+    basePath = options.basePath;
+
+
+    subPath = window.location.pathname.slice(options.basePath.length) || '/';
+
+
+  } else {
+
+
+    // Standalone fallback
+
+
+    const segments = window.location.pathname.split('/').filter(Boolean);
+
+
+    basePath = '/' + (segments[0] || '');
+
+
+    subPath = '/' + segments.slice(1).join('/') || '/';
+
+
+  }
+
+
+
+  if (!subPath || subPath === '//') {
+
+
+    subPath = '/';
+
+
+  }
+
+
 
   // Configure SilentLocationStrategy so remote router doesn't touch browser URL
+
+
   SilentLocationStrategy.basePath = basePath;
+
+
   SilentLocationStrategy.initialPath = subPath;
 
   const app = await createApplication({

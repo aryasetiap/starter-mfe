@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, Input } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -13,21 +13,44 @@ import { SilentLocationStrategy } from './silent-location-strategy';
   styleUrl: './remote-entry.component.css',
 })
 export class RemoteEntryComponent implements OnInit, OnDestroy {
+  @Input('remote-name') remoteNameInput = '';
+  @Input('base-path') basePathInput = '';
   private router = inject(Router);
   private location = inject(LocationStrategy) as SilentLocationStrategy;
   private destroy$ = new Subject<void>();
   private remoteName = '';
+  private basePath = '';
   private isNavigatingFromShell = false;
 
   ngOnInit() {
-    // Detect remote name from window location (e.g. /dashboard → remoteDashboard)
-    const segments = window.location.pathname.split('/').filter(Boolean);
-    const basePath = segments[0] || '';
-    // Convention: pr-dsc → remotePrDsc (kebab-case → camelCase)
-    this.remoteName = 'remote' + basePath
-      .split('-')
-      .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1))
-      .join('');
+    this.remoteName = this.remoteNameInput;
+
+    if (!this.remoteName) {
+
+      const segments = window.location.pathname.split('/').filter(Boolean);
+
+      const basePathSeg = segments[0] || '';
+
+      this.remoteName = 'remote' + basePathSeg
+
+        .split('-')
+
+        .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1))
+
+        .join('');
+
+    }
+
+
+    this.basePath = this.basePathInput;
+
+    if (!this.basePath) {
+
+      const segments = window.location.pathname.split('/').filter(Boolean);
+
+      this.basePath = '/' + (segments[0] || '');
+
+    }
 
     // 1. Listen to shell's navigate events (shell → remote)
     window.addEventListener(`${this.remoteName}:navigate`, (event: Event) => {
@@ -49,8 +72,7 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
     ).subscribe((event: NavigationEnd) => {
       // Only notify shell if navigation originated from within remote (not from shell)
       if (!this.isNavigatingFromShell) {
-        const basePath = '/' + segments[0];
-        const fullPath = basePath + event.url;
+        const fullPath = this.basePath + event.url;
         
         // Notify shell to update browser URL
         window.dispatchEvent(
