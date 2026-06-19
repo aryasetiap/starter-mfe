@@ -3,5 +3,5 @@ export const environment = {
   apiUrl:
     (window as any)?.env?.starterApiUrl ||
     (window.parent !== window ? (window.parent as any)?.env?.starterApiUrl : null) ||
-    'https://your-starter-api.example.com',
+    'http://localhost:5000',
 };
