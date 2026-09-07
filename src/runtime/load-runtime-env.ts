@@ -4,12 +4,13 @@ declare global {
   }
 }
 
-const RUNTIME_ENV_SCRIPT_ATTR = 'data-starter-runtime-env';
+const RUNTIME_ENV_SCRIPT_ATTR = 'data-starter-mfe-runtime-env';
 
 function hasRuntimeApiUrl(): boolean {
   return Boolean(
-    window.env?.['starterApiUrl'] ||
-      (window.parent !== window && (window.parent as Window).env?.['starterApiUrl']),
+    (window as any).__envLoaded ||
+      (window.parent !== window && (window.parent as any).__envLoaded) ||
+      window.env?.['starterApiUrl'] || (window.parent as Window).env?.['starterApiUrl']
   );
 }
 
@@ -46,6 +47,7 @@ export async function loadRuntimeEnvironment(): Promise<void> {
       'load',
       () => {
         script.dataset['loaded'] = 'true';
+        (window as any).__envLoaded = true;
         resolve();
       },
       { once: true },

@@ -50,3 +50,6 @@ Thumbs.db
 # Federation
 federation-stats.json
 
+
+# Runtime config override lokal
+/public/env.local.js

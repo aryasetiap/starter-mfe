@@ -1,7 +1,7 @@
-// Runtime environment configuration
-// This file is replaced by docker-entrypoint.sh when running in Docker
-window['env'] = window['env'] || {};
+(function (window) {
+  window.env = window.env || {};
 
-// Development defaults - these will be overridden in production
-window['env']['starterApiUrl'] = 'http://localhost:5000';
-window['env']['production'] = false;
+  // Placeholder — ditimpa docker-entrypoint.sh saat container start.
+  // JANGAN pernah menaruh secret di sini: file ini publik.
+  // Untuk override lokal, salin env.local.js.example -> env.local.js (git-ignored).
+})(this);

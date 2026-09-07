@@ -23,19 +23,24 @@ const { execSync } = require('child_process');
 
 // ─── Parse arguments ────────────────────────────────────────
 
-const [, , remoteName, portStr] = process.argv;
+const args = process.argv.slice(2);
+const isWidget = args.includes('--widget');
+const cleanArgs = args.filter(arg => arg !== '--widget');
+const [remoteName, portStr] = cleanArgs;
 
 if (!remoteName || !portStr) {
   console.log(`
-  Usage:  node clone.js <remoteName> <port>
+  Usage:  node clone.js <remoteName> <port> [--widget]
 
   Example:
     node clone.js remoteMyFeature 4205
     node clone.js remoteKeuanganDaerah 4206
+    node clone.js remoteMyWidget 4209 --widget
 
   Arguments:
     remoteName   camelCase with 'remote' prefix (e.g., remoteMyFeature)
     port         Unique port number (avoid: 4200-4203 already used)
+    --widget     Optional flag to configure the project as a widget MFE
   `);
   process.exit(1);
 }
@@ -88,19 +93,21 @@ const elementName = `remote-${feature}-element`;
 const defineFunction = `define${remoteName.charAt(0).toUpperCase() + remoteName.slice(1)}Element`;
 const selector = `app-remote-${feature}-entry`;
 const dataMfe = `${feature}-styles`;
+const typeStr = isWidget ? 'widget' : 'routing';
 
 console.log(`
   ┌──────────────────────────────────────────────────────┐
   │  🚀  Clone Starter MFE                              │
   ├──────────────────────────────────────────────────────┤
   │  remoteName       ${remoteName.padEnd(35)}│
+  │  type             ${typeStr.padEnd(35)}│
   │  port             ${String(port).padEnd(35)}│
   │  folder           ${folderName.padEnd(35)}│
   │  elementName      ${elementName.padEnd(35)}│
   │  defineFunction   ${defineFunction.padEnd(35)}│
   │  selector         ${selector.padEnd(35)}│
   │  data-mfe         ${dataMfe.padEnd(35)}│
-  │  routePath        ${feature.padEnd(35)}│
+  ${isWidget ? '│                                                      │' : `│  routePath        ${feature.padEnd(35)}│`}
   └──────────────────────────────────────────────────────┘
 `);
 
@@ -124,6 +131,126 @@ function copyDirSync(src, dest) {
 
 console.log(`  📁 Copying starter.mfe → ${folderName}...`);
 copyDirSync(starterDir, targetDir);
+
+// ─── Step 1b: Customize files if --widget is set ──────────────
+
+if (isWidget) {
+  console.log('  📦 Preparing files for widget remote...');
+  
+  // Overwrite remote-entry.element.ts with widget-specific boilerplate
+  const widgetElementCode = `import { createCustomElement } from '@angular/elements';
+import { createApplication } from '@angular/platform-browser';
+import { appConfig } from '../../app.config';
+import { loadRuntimeEnvironment } from '../../../runtime/load-runtime-env';
+
+let initialized = false;
+
+function getRemoteBaseUrl(): string {
+  const remoteEntry = document.querySelector('script[src*="remoteEntry"]') as HTMLScriptElement;
+  if (remoteEntry?.src) {
+    return new URL('./', remoteEntry.src).href;
+  }
+  try {
+    const meta = (globalThis as any).__federation_shared__;
+    if (meta) {
+      return new URL('./', import.meta.url).href;
+    }
+  } catch { /* ignore */ }
+  return import.meta.url ? new URL('./', import.meta.url).href : '/';
+}
+
+export async function defineRemoteStarterElement() {
+  if (initialized) {
+    return;
+  }
+
+  await loadRuntimeEnvironment();
+
+  (globalThis as any)['ngDevMode'] = (globalThis as any)['ngDevMode'] ?? false;
+
+  // Inject remote styles inline
+  if (!document.querySelector('style[data-mfe="starter-styles"]')) {
+    const baseUrl = getRemoteBaseUrl();
+    try {
+      const cssUrl = new URL('styles.css', baseUrl).href;
+      const resp = await fetch(cssUrl);
+      if (resp.ok) {
+        const css = await resp.text();
+        const style = document.createElement('style');
+        style.setAttribute('data-mfe', 'starter-styles');
+        style.textContent = css;
+        document.head.appendChild(style);
+      }
+    } catch {
+      console.warn('[Starter Remote] Could not load remote styles');
+    }
+  }
+
+  // Bootstrap 1 Angular app instance for performance
+  const app = await createApplication({
+    providers: [
+      ...appConfig.providers,
+    ],
+  });
+
+  app.injector.runInContext(() => {
+    // TODO: Register your standalone widget component(s) here
+    // const widgetEl = createCustomElement(MyWidgetComponent, { injector: app.injector });
+    // customElements.define('remote-starter-element', widgetEl);
+  });
+
+  initialized = true;
+}
+`;
+  fs.writeFileSync(
+    path.join(targetDir, 'src/app/core/remote-entry/remote-entry.element.ts'),
+    widgetElementCode
+  );
+
+  // Overwrite index.ts
+  const widgetIndexCode = `// Barrel export for remote entry
+export { defineRemoteStarterElement } from './remote-entry.element';
+`;
+  fs.writeFileSync(
+    path.join(targetDir, 'src/app/core/remote-entry/index.ts'),
+    widgetIndexCode
+  );
+
+  // Overwrite app.component.ts
+  const widgetAppCompCode = `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [],
+  template: \`
+    <div style="padding: 24px; font-family: system-ui, -apple-system, sans-serif;">
+      <h2>Widget Remote MFE Playground (Starter)</h2>
+      <p>Place your widgets here for standalone testing and development.</p>
+    </div>
+  \`,
+})
+export class AppComponent {}
+`;
+  fs.writeFileSync(
+    path.join(targetDir, 'src/app/app.component.ts'),
+    widgetAppCompCode
+  );
+
+  // Delete unused routing files
+  const filesToDelete = [
+    'src/app/core/remote-entry/silent-location-strategy.ts',
+    'src/app/core/remote-entry/remote-entry.component.ts',
+    'src/app/core/remote-entry/remote-entry.component.css',
+    'src/app/core/remote-entry/remote-entry.component.html',
+  ];
+  for (const rel of filesToDelete) {
+    const p = path.join(targetDir, rel);
+    if (fs.existsSync(p)) {
+      fs.unlinkSync(p);
+    }
+  }
+}
 
 // Ensure AI guidance assets are always present in cloned project.
 // Some environments may skip hidden folders during copy operations.
@@ -173,6 +300,7 @@ const filesToPatch = [
   'src/app/core/remote-entry/remote-entry.element.ts',
   'src/app/core/remote-entry/remote-entry.component.ts',
   'src/app/core/remote-entry/index.ts',
+  'src/app/app.component.ts',
 ];
 
 for (const rel of filesToPatch) {
@@ -262,9 +390,18 @@ for (const demo of ['setup-guide', 'usage-guide-permission', 'component-library-
 // Reset app.routes.ts to clean starting point
 const routesPath = path.join(targetDir, 'src/app/app.routes.ts');
 if (fs.existsSync(routesPath)) {
-  fs.writeFileSync(
-    routesPath,
-    `import { Routes } from '@angular/router';
+  if (isWidget) {
+    fs.writeFileSync(
+      routesPath,
+      `import { Routes } from '@angular/router';
+
+export const routes: Routes = [];
+`,
+    );
+  } else {
+    fs.writeFileSync(
+      routesPath,
+      `import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'overview', pathMatch: 'full' },
@@ -276,7 +413,8 @@ export const routes: Routes = [
   // },
 ];
 `,
-  );
+    );
+  }
   console.log('     ✅ Reset app.routes.ts');
 }
 
@@ -296,16 +434,27 @@ try {
 
 // ─── Done ───────────────────────────────────────────────────
 
-console.log(`
-  ─────────────────────────────────────────
-  ✅ Done! Created: ${folderName}/
-
-  Next steps:
+const nextSteps = isWidget
+  ? `Next steps:
+    1.  cd ../${folderName} && pnpm start
+    2.  Register as a Widget Connection in Widget Admin UI:
+          Connection Name:  ${featurePascal}
+          Remote Entry:     http://localhost:${port}/remoteEntry.json
+          Exposed Module:   ./WebComponent
+          Define Export:    ${defineFunction}
+          Element Tag:      remote-${feature}-element (or specify your custom tags)`
+  : `Next steps:
     1.  cd ../${folderName} && pnpm start
     2.  Register di IAM Database (via IAM Admin UI atau SQL):
           Key:           ${feature}
           Remote Name:   ${remoteName}
           Remote Entry:  http://localhost:${port}/remoteEntry.json
     3.  Hard refresh shell (Cmd+Shift+R)
-    4.  Open http://localhost:4200/${feature}
+    4.  Open http://localhost:4200/${feature}`;
+
+console.log(`
+  ─────────────────────────────────────────
+  ✅ Done! Created: ${folderName}/
+
+  ${nextSteps}
 `);
